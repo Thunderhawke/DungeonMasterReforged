@@ -74,6 +74,27 @@ export class CreatureSpriteGenerator {
       case 'Lord Chaos':
         this.drawLordChaos(size);
         break;
+      case 'Wizard Eye':
+        this.drawWizardEye(size);
+        break;
+      case 'Ghost':
+        this.drawGhost(size);
+        break;
+      case 'Black Flame':
+        this.drawBlackFlame(size);
+        break;
+      case 'Demon':
+        this.drawDemon(size);
+        break;
+      case 'Materializer':
+        this.drawMaterializer(size);
+        break;
+      case 'Hellhound':
+        this.drawHellhound(size);
+        break;
+      case 'Trolin':
+        this.drawTrolin(size);
+        break;
       default:
         this.drawGenericCreature(size, creatureName);
     }
@@ -685,6 +706,333 @@ export class CreatureSpriteGenerator {
     this.ctx.fillRect(size * 0.75, size * 0.25, size * 0.02, size * 0.02);
 
     this.addNoise(0.08);
+  }
+
+  private drawWizardEye(size: number): void {
+    // Wizard Eye: floating magical eye
+    // Outer glow
+    this.ctx.fillStyle = 'rgba(100, 100, 200, 0.3)';
+    this.drawEllipse(size / 2, size / 2, size * 0.45, size * 0.45);
+
+    // Main eye body
+    this.ctx.fillStyle = '#8888cc';
+    this.drawEllipse(size / 2, size / 2, size * 0.35, size * 0.35);
+
+    // Eye white
+    this.ctx.fillStyle = '#ffffff';
+    this.drawEllipse(size / 2, size / 2, size * 0.25, size * 0.2);
+
+    // Iris
+    this.ctx.fillStyle = '#4444aa';
+    this.drawEllipse(size / 2, size / 2, size * 0.15, size * 0.15);
+
+    // Pupil
+    this.ctx.fillStyle = '#000000';
+    this.drawEllipse(size / 2, size / 2, size * 0.08, size * 0.08);
+
+    // Highlight
+    this.ctx.fillStyle = '#ffffff';
+    this.ctx.fillRect(size * 0.55, size * 0.4, size * 0.05, size * 0.05);
+
+    // Trailing wisps
+    this.ctx.strokeStyle = 'rgba(100, 100, 200, 0.5)';
+    this.ctx.lineWidth = 2;
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.3, size * 0.7);
+    this.ctx.quadraticCurveTo(size * 0.2, size * 0.85, size * 0.1, size * 0.9);
+    this.ctx.stroke();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.7, size * 0.7);
+    this.ctx.quadraticCurveTo(size * 0.8, size * 0.85, size * 0.9, size * 0.9);
+    this.ctx.stroke();
+  }
+
+  private drawGhost(size: number): void {
+    // Ghost: translucent spectral figure
+    // Main body (semi-transparent)
+    this.ctx.fillStyle = 'rgba(180, 180, 220, 0.6)';
+    this.drawEllipse(size / 2, size * 0.4, size * 0.3, size * 0.35);
+
+    // Lower wispy part
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.2, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.25, size * 0.9, size * 0.3, size * 0.95);
+    this.ctx.lineTo(size * 0.4, size * 0.8);
+    this.ctx.lineTo(size * 0.5, size * 0.95);
+    this.ctx.lineTo(size * 0.6, size * 0.8);
+    this.ctx.lineTo(size * 0.7, size * 0.95);
+    this.ctx.quadraticCurveTo(size * 0.75, size * 0.9, size * 0.8, size * 0.5);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Dark eye sockets
+    this.ctx.fillStyle = '#000033';
+    this.drawEllipse(size * 0.4, size * 0.35, size * 0.08, size * 0.1);
+    this.drawEllipse(size * 0.6, size * 0.35, size * 0.08, size * 0.1);
+
+    // Glowing eyes
+    this.ctx.fillStyle = '#aaaaff';
+    this.ctx.fillRect(size * 0.38, size * 0.33, size * 0.04, size * 0.04);
+    this.ctx.fillRect(size * 0.58, size * 0.33, size * 0.04, size * 0.04);
+
+    // Mouth (wailing)
+    this.ctx.fillStyle = '#000033';
+    this.drawEllipse(size / 2, size * 0.55, size * 0.1, size * 0.08);
+  }
+
+  private drawBlackFlame(size: number): void {
+    // Black Flame: dark fire creature
+    // Outer flames (dark purple)
+    this.ctx.fillStyle = '#330033';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.5, size * 0.05);
+    this.ctx.quadraticCurveTo(size * 0.7, size * 0.2, size * 0.75, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.8, size * 0.8, size * 0.6, size * 0.95);
+    this.ctx.lineTo(size * 0.4, size * 0.95);
+    this.ctx.quadraticCurveTo(size * 0.2, size * 0.8, size * 0.25, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.3, size * 0.2, size * 0.5, size * 0.05);
+    this.ctx.fill();
+
+    // Inner flames (darker)
+    this.ctx.fillStyle = '#220022';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.5, size * 0.15);
+    this.ctx.quadraticCurveTo(size * 0.6, size * 0.3, size * 0.62, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.65, size * 0.75, size * 0.55, size * 0.85);
+    this.ctx.lineTo(size * 0.45, size * 0.85);
+    this.ctx.quadraticCurveTo(size * 0.35, size * 0.75, size * 0.38, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.4, size * 0.3, size * 0.5, size * 0.15);
+    this.ctx.fill();
+
+    // Core (red/orange)
+    this.ctx.fillStyle = '#aa2200';
+    this.drawEllipse(size / 2, size * 0.5, size * 0.1, size * 0.15);
+
+    // Eyes
+    this.ctx.fillStyle = '#ff4400';
+    this.ctx.fillRect(size * 0.4, size * 0.4, size * 0.06, size * 0.04);
+    this.ctx.fillRect(size * 0.54, size * 0.4, size * 0.06, size * 0.04);
+
+    this.addNoise(0.1);
+  }
+
+  private drawDemon(size: number): void {
+    // Demon: large winged creature
+    // Body
+    this.ctx.fillStyle = '#882222';
+    this.drawEllipse(size / 2, size * 0.55, size * 0.3, size * 0.35);
+
+    // Head
+    this.ctx.fillStyle = '#aa3333';
+    this.drawEllipse(size / 2, size * 0.25, size * 0.18, size * 0.18);
+
+    // Horns
+    this.ctx.fillStyle = '#441111';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.35, size * 0.2);
+    this.ctx.lineTo(size * 0.2, size * 0.02);
+    this.ctx.lineTo(size * 0.38, size * 0.15);
+    this.ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.65, size * 0.2);
+    this.ctx.lineTo(size * 0.8, size * 0.02);
+    this.ctx.lineTo(size * 0.62, size * 0.15);
+    this.ctx.fill();
+
+    // Wings
+    this.ctx.fillStyle = '#661111';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.25, size * 0.4);
+    this.ctx.lineTo(size * 0.02, size * 0.2);
+    this.ctx.lineTo(size * 0.05, size * 0.5);
+    this.ctx.lineTo(size * 0.1, size * 0.35);
+    this.ctx.lineTo(size * 0.15, size * 0.55);
+    this.ctx.closePath();
+    this.ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.75, size * 0.4);
+    this.ctx.lineTo(size * 0.98, size * 0.2);
+    this.ctx.lineTo(size * 0.95, size * 0.5);
+    this.ctx.lineTo(size * 0.9, size * 0.35);
+    this.ctx.lineTo(size * 0.85, size * 0.55);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Eyes
+    this.ctx.fillStyle = '#ffff00';
+    this.ctx.fillRect(size * 0.42, size * 0.22, size * 0.05, size * 0.04);
+    this.ctx.fillRect(size * 0.53, size * 0.22, size * 0.05, size * 0.04);
+
+    // Legs
+    this.ctx.fillStyle = '#772222';
+    this.ctx.fillRect(size * 0.35, size * 0.8, size * 0.1, size * 0.18);
+    this.ctx.fillRect(size * 0.55, size * 0.8, size * 0.1, size * 0.18);
+
+    this.addNoise(0.1);
+  }
+
+  private drawMaterializer(size: number): void {
+    // Materializer: shifting ethereal creature
+    // Outer shimmer
+    this.ctx.fillStyle = 'rgba(150, 100, 200, 0.4)';
+    this.drawEllipse(size / 2, size / 2, size * 0.45, size * 0.45);
+
+    // Core body (shifting)
+    this.ctx.fillStyle = 'rgba(100, 50, 150, 0.7)';
+    this.drawEllipse(size / 2, size * 0.45, size * 0.3, size * 0.35);
+    this.drawEllipse(size * 0.4, size * 0.55, size * 0.2, size * 0.25);
+    this.drawEllipse(size * 0.6, size * 0.55, size * 0.2, size * 0.25);
+
+    // Glowing center
+    this.ctx.fillStyle = '#ff66ff';
+    this.drawEllipse(size / 2, size * 0.45, size * 0.1, size * 0.1);
+
+    // Eyes (multiple, shifting)
+    this.ctx.fillStyle = '#ffffff';
+    this.ctx.fillRect(size * 0.35, size * 0.35, size * 0.04, size * 0.04);
+    this.ctx.fillRect(size * 0.55, size * 0.4, size * 0.04, size * 0.04);
+    this.ctx.fillRect(size * 0.45, size * 0.5, size * 0.03, size * 0.03);
+
+    // Tendrils
+    this.ctx.strokeStyle = 'rgba(150, 100, 200, 0.6)';
+    this.ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i++) {
+      const angle = (i / 4) * Math.PI * 2;
+      this.ctx.beginPath();
+      this.ctx.moveTo(size / 2, size / 2);
+      this.ctx.quadraticCurveTo(
+        size / 2 + Math.cos(angle) * size * 0.3,
+        size / 2 + Math.sin(angle) * size * 0.3,
+        size / 2 + Math.cos(angle + 0.5) * size * 0.4,
+        size / 2 + Math.sin(angle + 0.5) * size * 0.4
+      );
+      this.ctx.stroke();
+    }
+  }
+
+  private drawHellhound(size: number): void {
+    // Hellhound: fiery dog creature
+    // Body
+    this.ctx.fillStyle = '#883322';
+    this.drawEllipse(size * 0.45, size * 0.55, size * 0.3, size * 0.25);
+
+    // Head
+    this.ctx.fillStyle = '#993322';
+    this.drawEllipse(size * 0.75, size * 0.4, size * 0.18, size * 0.15);
+
+    // Snout
+    this.ctx.fillStyle = '#772211';
+    this.drawEllipse(size * 0.88, size * 0.42, size * 0.1, size * 0.08);
+
+    // Ears
+    this.ctx.fillStyle = '#993322';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.65, size * 0.35);
+    this.ctx.lineTo(size * 0.6, size * 0.2);
+    this.ctx.lineTo(size * 0.7, size * 0.3);
+    this.ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.78, size * 0.3);
+    this.ctx.lineTo(size * 0.8, size * 0.15);
+    this.ctx.lineTo(size * 0.85, size * 0.28);
+    this.ctx.fill();
+
+    // Fire mane
+    this.ctx.fillStyle = '#ff6600';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.5, size * 0.35);
+    this.ctx.lineTo(size * 0.45, size * 0.2);
+    this.ctx.lineTo(size * 0.55, size * 0.3);
+    this.ctx.lineTo(size * 0.5, size * 0.15);
+    this.ctx.lineTo(size * 0.6, size * 0.28);
+    this.ctx.lineTo(size * 0.65, size * 0.35);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Eyes (glowing)
+    this.ctx.fillStyle = '#ffff00';
+    this.ctx.fillRect(size * 0.72, size * 0.38, size * 0.05, size * 0.04);
+
+    // Legs
+    this.ctx.fillStyle = '#772211';
+    this.ctx.fillRect(size * 0.25, size * 0.7, size * 0.08, size * 0.2);
+    this.ctx.fillRect(size * 0.4, size * 0.7, size * 0.08, size * 0.2);
+    this.ctx.fillRect(size * 0.55, size * 0.7, size * 0.08, size * 0.18);
+    this.ctx.fillRect(size * 0.68, size * 0.65, size * 0.08, size * 0.15);
+
+    // Tail (fiery)
+    this.ctx.strokeStyle = '#ff4400';
+    this.ctx.lineWidth = 3;
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.18, size * 0.5);
+    this.ctx.quadraticCurveTo(size * 0.05, size * 0.4, size * 0.08, size * 0.25);
+    this.ctx.stroke();
+
+    this.addNoise(0.1);
+  }
+
+  private drawTrolin(size: number): void {
+    // Trolin: humanoid ant-like creature
+    // Body
+    this.ctx.fillStyle = '#556633';
+    this.ctx.fillRect(size * 0.35, size * 0.35, size * 0.3, size * 0.35);
+
+    // Head (ant-like)
+    this.ctx.fillStyle = '#667744';
+    this.drawEllipse(size / 2, size * 0.22, size * 0.18, size * 0.18);
+
+    // Mandibles
+    this.ctx.fillStyle = '#445522';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.4, size * 0.32);
+    this.ctx.lineTo(size * 0.35, size * 0.4);
+    this.ctx.lineTo(size * 0.42, size * 0.35);
+    this.ctx.fill();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.6, size * 0.32);
+    this.ctx.lineTo(size * 0.65, size * 0.4);
+    this.ctx.lineTo(size * 0.58, size * 0.35);
+    this.ctx.fill();
+
+    // Antennae
+    this.ctx.strokeStyle = '#556633';
+    this.ctx.lineWidth = 2;
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.42, size * 0.1);
+    this.ctx.quadraticCurveTo(size * 0.35, size * 0.02, size * 0.3, size * 0.05);
+    this.ctx.stroke();
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.58, size * 0.1);
+    this.ctx.quadraticCurveTo(size * 0.65, size * 0.02, size * 0.7, size * 0.05);
+    this.ctx.stroke();
+
+    // Eyes
+    this.ctx.fillStyle = '#ff0000';
+    this.drawEllipse(size * 0.42, size * 0.2, size * 0.05, size * 0.05);
+    this.drawEllipse(size * 0.58, size * 0.2, size * 0.05, size * 0.05);
+
+    // Arms with weapons
+    this.ctx.fillStyle = '#556633';
+    this.ctx.fillRect(size * 0.2, size * 0.4, size * 0.15, size * 0.08);
+    this.ctx.fillRect(size * 0.65, size * 0.4, size * 0.15, size * 0.08);
+
+    // Weapon (axe)
+    this.ctx.fillStyle = '#888888';
+    this.ctx.fillRect(size * 0.12, size * 0.35, size * 0.03, size * 0.25);
+    this.ctx.fillStyle = '#666666';
+    this.ctx.beginPath();
+    this.ctx.moveTo(size * 0.08, size * 0.35);
+    this.ctx.lineTo(size * 0.02, size * 0.4);
+    this.ctx.lineTo(size * 0.08, size * 0.45);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Legs
+    this.ctx.fillStyle = '#556633';
+    this.ctx.fillRect(size * 0.38, size * 0.7, size * 0.1, size * 0.25);
+    this.ctx.fillRect(size * 0.52, size * 0.7, size * 0.1, size * 0.25);
+
+    this.addNoise(0.1);
   }
 
   private drawGenericCreature(size: number, name: string): void {

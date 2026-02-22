@@ -26,17 +26,18 @@ export interface CreatureDefinition {
 }
 
 export const creatureDefinitions: CreatureDefinition[] = [
-  // Level 1 creatures
+  // Creatures based on technical documentation from dungeon-master.com forum
+  // Stats: ARM=Armor/255, B.H=Base Health, Msp=Movement Speed, Asp=Attack Speed
   {
     id: 0,
     name: 'Screamer',
     graphicId: 0,
-    health: 20,
-    armor: 5,
+    health: 165,        // B.H from docs
+    armor: 5,           // ARM 5/255
     attackType: 'physical',
-    attackDamage: 8,
+    attackDamage: 5,    // Attack power from docs
     attackRange: 0,
-    speed: 8,
+    speed: 120,         // Msp - very slow (higher = slower)
     experienceGain: 50,
     poisonous: false,
     nonMaterial: false,
@@ -45,18 +46,18 @@ export const creatureDefinitions: CreatureDefinition[] = [
     behavior: 'chase',
     canOpenDoors: false,
     sideSteps: false,
-    drops: [{ itemId: 53, chance: 100 }]  // Screamer slice
+    drops: [{ itemId: 53, chance: 100 }, { itemId: 53, chance: 50 }]  // 1-2 Screamer slices
   },
   {
     id: 1,
     name: 'Mummy',
     graphicId: 1,
-    health: 45,
-    armor: 15,
+    health: 33,         // B.H from docs
+    armor: 25,          // ARM 25/255
     attackType: 'physical',
-    attackDamage: 15,
+    attackDamage: 40,   // Attack power from docs
     attackRange: 0,
-    speed: 12,
+    speed: 17,          // Msp from docs
     experienceGain: 100,
     poisonous: false,
     nonMaterial: false,
@@ -377,21 +378,21 @@ export const creatureDefinitions: CreatureDefinition[] = [
     id: 17,
     name: 'Giggler',
     graphicId: 17,
-    health: 20,
-    armor: 5,
+    health: 10,         // B.H from docs (spawns with 32-256 HP)
+    armor: 50,          // ARM 50/255 from docs
     attackType: 'physical',
-    attackDamage: 5,
+    attackDamage: 10,   // STR from docs
     attackRange: 0,
-    speed: 3,
+    speed: 3,           // Msp from docs - very fast
     experienceGain: 60,
     poisonous: false,
     nonMaterial: false,
     canSeeInDark: true,
     frightened: true,
-    behavior: 'flee',  // Steals and runs
+    behavior: 'flee',   // Steals items and runs - "Bandit Mook"
     canOpenDoors: false,
     sideSteps: true,
-    drops: []
+    drops: [{ itemId: 54, chance: 100 }, { itemId: 54, chance: 50 }]  // 1-2 Drumsticks
   },
   {
     id: 18,
@@ -412,6 +413,147 @@ export const creatureDefinitions: CreatureDefinition[] = [
     canOpenDoors: true,
     sideSteps: true,
     drops: []
+  },
+  // Additional creatures from technical documentation
+  {
+    id: 19,
+    name: 'Wizard Eye',
+    graphicId: 19,
+    health: 35,
+    armor: 0,
+    attackType: 'magic',
+    attackDamage: 15,
+    attackRange: 2,
+    speed: 6,
+    experienceGain: 80,
+    poisonous: false,
+    nonMaterial: true,  // Can pass through walls
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'patrol',
+    canOpenDoors: false,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 20,
+    name: 'Ghost',
+    graphicId: 20,
+    health: 45,
+    armor: 0,
+    attackType: 'magic',
+    attackDamage: 18,
+    attackRange: 0,
+    speed: 8,
+    experienceGain: 150,
+    poisonous: false,
+    nonMaterial: true,  // Immune to physical, only hurt by Des Ew
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: false,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 21,
+    name: 'Black Flame',
+    graphicId: 21,
+    health: 60,
+    armor: 0,
+    attackType: 'fire',
+    attackDamage: 25,
+    attackRange: 1,
+    speed: 10,
+    experienceGain: 180,
+    poisonous: false,
+    nonMaterial: true,  // Non-material fire creature
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: false,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 22,
+    name: 'Demon',
+    graphicId: 22,
+    health: 180,
+    armor: 60,
+    attackType: 'fire',
+    attackDamage: 45,
+    attackRange: 2,
+    speed: 10,
+    experienceGain: 400,
+    poisonous: false,
+    nonMaterial: false,
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: true,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 23,
+    name: 'Materializer',
+    graphicId: 23,
+    health: 70,
+    armor: 0,
+    attackType: 'magic',
+    attackDamage: 20,
+    attackRange: 1,
+    speed: 8,
+    experienceGain: 200,
+    poisonous: false,
+    nonMaterial: true,  // Can only be hurt by Des Ew
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: false,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 24,
+    name: 'Hellhound',
+    graphicId: 24,
+    health: 50,
+    armor: 15,
+    attackType: 'fire',
+    attackDamage: 20,
+    attackRange: 1,
+    speed: 6,
+    experienceGain: 120,
+    poisonous: false,
+    nonMaterial: false,
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: false,
+    sideSteps: true,
+    drops: []
+  },
+  {
+    id: 25,
+    name: 'Trolin',
+    graphicId: 25,
+    health: 55,
+    armor: 20,
+    attackType: 'sharp',
+    attackDamage: 22,
+    attackRange: 0,
+    speed: 10,
+    experienceGain: 140,
+    poisonous: false,
+    nonMaterial: false,
+    canSeeInDark: true,
+    frightened: false,
+    behavior: 'chase',
+    canOpenDoors: true,
+    sideSteps: false,
+    drops: [{ itemId: 1, chance: 30 }]  // May drop weapon
   }
 ];
 
