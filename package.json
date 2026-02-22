@@ -1,0 +1,16 @@
+{
+  "name": "dungeon-master-web",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=packages/client",
+    "build": "npm run build --workspace=packages/shared && npm run build --workspace=packages/client",
+    "server": "npm run start --workspace=packages/server"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  }
+}
