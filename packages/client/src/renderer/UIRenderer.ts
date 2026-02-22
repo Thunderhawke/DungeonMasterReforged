@@ -3,6 +3,7 @@ import {
   TOP_BAR_HEIGHT, CHAMPION_PORTRAIT_WIDTH, CHAMPION_PORTRAIT_HEIGHT
 } from '@dm/shared';
 import { PartyState, DirectionNames, Direction } from '@dm/shared';
+import { UITextureGenerator } from './UITextureGenerator';
 
 // Movement arrow button positions
 export interface ButtonRect {
@@ -35,9 +36,11 @@ export const VIEWPORT_CLICK_RECT: ButtonRect = {
 
 export class UIRenderer {
   private ctx: CanvasRenderingContext2D;
+  private uiTexGen: UITextureGenerator;
 
   constructor(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx;
+    this.uiTexGen = new UITextureGenerator();
   }
 
   render(party: PartyState): void {
@@ -46,9 +49,9 @@ export class UIRenderer {
   }
 
   private drawTopBar(party: PartyState): void {
-    // Background
-    this.ctx.fillStyle = '#1a1a1a';
-    this.ctx.fillRect(0, 0, SCREEN_WIDTH, TOP_BAR_HEIGHT);
+    // Textured stone background
+    const panelTexture = this.uiTexGen.generateStonePanel(SCREEN_WIDTH, TOP_BAR_HEIGHT);
+    this.ctx.putImageData(panelTexture, 0, 0);
 
     // Draw 4 champion portrait slots
     for (let i = 0; i < 4; i++) {
@@ -63,56 +66,105 @@ export class UIRenderer {
     const x = 2 + index * (CHAMPION_PORTRAIT_WIDTH + 2);
     const y = 2;
 
-    // Portrait background
-    this.ctx.fillStyle = '#333333';
-    this.ctx.fillRect(x, y, CHAMPION_PORTRAIT_WIDTH, CHAMPION_PORTRAIT_HEIGHT);
-
-    // Border
-    this.ctx.strokeStyle = '#666666';
-    this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(x, y, CHAMPION_PORTRAIT_WIDTH, CHAMPION_PORTRAIT_HEIGHT);
+    // Textured portrait frame
+    const frameTexture = this.uiTexGen.generatePortraitFrame(CHAMPION_PORTRAIT_WIDTH, CHAMPION_PORTRAIT_HEIGHT);
+    this.ctx.putImageData(frameTexture, x, y);
 
     if (champion) {
-      // Draw portrait placeholder
-      this.ctx.fillStyle = '#555555';
-      this.ctx.fillRect(x + 2, y + 2, 24, 24);
+      // Draw portrait placeholder with face-like pattern
+      this.drawChampionFace(x + 3, y + 3, 22, 22, champion.name);
 
-      // Draw bars
+      // Draw stat bars with textured backgrounds
       const barX = x + 28;
       const barWidth = 32;
       const barHeight = 4;
 
+      // Bar backgrounds
+      const barBg = this.uiTexGen.generateBarBackground(barWidth, barHeight);
+
       // HP bar
-      this.ctx.fillStyle = '#440000';
-      this.ctx.fillRect(barX, y + 4, barWidth, barHeight);
-      this.ctx.fillStyle = COLORS.HEALTH_BAR;
+      this.ctx.putImageData(barBg, barX, y + 4);
       const hpPercent = champion.stats.health / champion.stats.maxHealth;
-      this.ctx.fillRect(barX, y + 4, barWidth * hpPercent, barHeight);
+      this.drawGradientBar(barX, y + 4, barWidth * hpPercent, barHeight, '#880000', '#cc2222');
 
       // Stamina bar
-      this.ctx.fillStyle = '#004400';
-      this.ctx.fillRect(barX, y + 10, barWidth, barHeight);
-      this.ctx.fillStyle = COLORS.STAMINA_BAR;
+      this.ctx.putImageData(barBg, barX, y + 10);
       const staPercent = champion.stats.stamina / champion.stats.maxStamina;
-      this.ctx.fillRect(barX, y + 10, barWidth * staPercent, barHeight);
+      this.drawGradientBar(barX, y + 10, barWidth * staPercent, barHeight, '#006600', '#22aa22');
 
       // Mana bar
-      this.ctx.fillStyle = '#000044';
-      this.ctx.fillRect(barX, y + 16, barWidth, barHeight);
-      this.ctx.fillStyle = COLORS.MANA_BAR;
+      this.ctx.putImageData(barBg, barX, y + 16);
       const manaPercent = champion.stats.mana / champion.stats.maxMana;
-      this.ctx.fillRect(barX, y + 16, barWidth * manaPercent, barHeight);
+      this.drawGradientBar(barX, y + 16, barWidth * manaPercent, barHeight, '#000088', '#4444cc');
 
-      // Champion name (abbreviated)
-      this.ctx.fillStyle = COLORS.UI_TEXT;
+      // Champion name (abbreviated) with shadow
+      this.ctx.fillStyle = '#000000';
       this.ctx.font = '8px monospace';
+      this.ctx.fillText(champion.name.substring(0, 8), x + 3, y + 29);
+      this.ctx.fillStyle = '#ccaa88';
       this.ctx.fillText(champion.name.substring(0, 8), x + 2, y + 28);
     } else {
-      // Empty slot indicator
-      this.ctx.fillStyle = '#444444';
-      this.ctx.font = '10px monospace';
-      this.ctx.fillText('EMPTY', x + 10, y + 16);
+      // Empty slot indicator with stylized text
+      this.ctx.fillStyle = '#332211';
+      this.ctx.font = '8px monospace';
+      this.ctx.fillText('EMPTY', x + 14, y + 17);
+      this.ctx.fillStyle = '#554433';
+      this.ctx.fillText('EMPTY', x + 13, y + 16);
     }
+  }
+
+  private drawChampionFace(x: number, y: number, width: number, height: number, name: string): void {
+    // Generate a simple procedural face based on name hash
+    const hash = this.hashString(name);
+
+    // Skin tone based on hash
+    const skinR = 180 + (hash % 50);
+    const skinG = 140 + ((hash >> 4) % 40);
+    const skinB = 100 + ((hash >> 8) % 30);
+
+    // Face background
+    this.ctx.fillStyle = `rgb(${skinR}, ${skinG}, ${skinB})`;
+    this.ctx.fillRect(x + 2, y + 2, width - 4, height - 4);
+
+    // Hair (top)
+    const hairColors = ['#332211', '#443322', '#221100', '#554422', '#665533', '#222222'];
+    this.ctx.fillStyle = hairColors[hash % hairColors.length]!;
+    this.ctx.fillRect(x + 2, y + 2, width - 4, 5);
+
+    // Eyes
+    this.ctx.fillStyle = '#FFFFFF';
+    this.ctx.fillRect(x + 5, y + 9, 4, 3);
+    this.ctx.fillRect(x + 13, y + 9, 4, 3);
+
+    // Pupils
+    this.ctx.fillStyle = '#000000';
+    this.ctx.fillRect(x + 6, y + 10, 2, 2);
+    this.ctx.fillRect(x + 14, y + 10, 2, 2);
+
+    // Mouth
+    this.ctx.fillStyle = '#663333';
+    this.ctx.fillRect(x + 8, y + 15, 6, 2);
+  }
+
+  private drawGradientBar(x: number, y: number, width: number, height: number, darkColor: string, lightColor: string): void {
+    if (width <= 0) return;
+
+    const gradient = this.ctx.createLinearGradient(x, y, x, y + height);
+    gradient.addColorStop(0, lightColor);
+    gradient.addColorStop(0.5, darkColor);
+    gradient.addColorStop(1, lightColor);
+    this.ctx.fillStyle = gradient;
+    this.ctx.fillRect(x, y, width, height);
+  }
+
+  private hashString(str: string): number {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      const char = str.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash;
+    }
+    return Math.abs(hash);
   }
 
   private drawCompass(facing: Direction): void {
@@ -120,23 +172,14 @@ export class UIRenderer {
     const y = 5;
     const size = 28;
 
-    // Compass background
-    this.ctx.fillStyle = '#222222';
-    this.ctx.beginPath();
-    this.ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-    this.ctx.fill();
-
-    // Compass border
-    this.ctx.strokeStyle = '#666666';
-    this.ctx.lineWidth = 1;
-    this.ctx.beginPath();
-    this.ctx.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
-    this.ctx.stroke();
+    // Draw textured compass background
+    const compassBg = this.uiTexGen.generateCompassBackground(size);
+    this.ctx.putImageData(compassBg, x, y);
 
     // Direction indicator
     const centerX = x + size / 2;
     const centerY = y + size / 2;
-    const needleLength = size / 2 - 4;
+    const needleLength = size / 2 - 6;
 
     // Draw needle pointing in facing direction
     const angles: Record<Direction, number> = {
@@ -150,18 +193,42 @@ export class UIRenderer {
     const needleX = centerX + Math.cos(angle) * needleLength;
     const needleY = centerY + Math.sin(angle) * needleLength;
 
-    this.ctx.strokeStyle = '#CC0000';
-    this.ctx.lineWidth = 2;
+    // Draw stylized compass needle
+    // Red end (pointing direction)
+    this.ctx.fillStyle = '#cc2222';
     this.ctx.beginPath();
     this.ctx.moveTo(centerX, centerY);
+    this.ctx.lineTo(needleX - 2 * Math.sin(angle), needleY + 2 * Math.cos(angle));
     this.ctx.lineTo(needleX, needleY);
-    this.ctx.stroke();
+    this.ctx.lineTo(needleX + 2 * Math.sin(angle), needleY - 2 * Math.cos(angle));
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // White end (opposite)
+    const backX = centerX - Math.cos(angle) * (needleLength * 0.5);
+    const backY = centerY - Math.sin(angle) * (needleLength * 0.5);
+    this.ctx.fillStyle = '#aaaaaa';
+    this.ctx.beginPath();
+    this.ctx.moveTo(centerX, centerY);
+    this.ctx.lineTo(backX - 1.5 * Math.sin(angle), backY + 1.5 * Math.cos(angle));
+    this.ctx.lineTo(backX, backY);
+    this.ctx.lineTo(backX + 1.5 * Math.sin(angle), backY - 1.5 * Math.cos(angle));
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Center pin
+    this.ctx.fillStyle = '#aa8844';
+    this.ctx.beginPath();
+    this.ctx.arc(centerX, centerY, 2, 0, Math.PI * 2);
+    this.ctx.fill();
 
     // Direction letter
-    this.ctx.fillStyle = COLORS.UI_TEXT;
-    this.ctx.font = '8px monospace';
+    this.ctx.fillStyle = '#000000';
+    this.ctx.font = '7px monospace';
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(DirectionNames[facing].charAt(0), centerX, centerY + 3);
+    this.ctx.fillText(DirectionNames[facing].charAt(0), centerX + 1, centerY + needleLength + 5);
+    this.ctx.fillStyle = '#ccaa66';
+    this.ctx.fillText(DirectionNames[facing].charAt(0), centerX, centerY + needleLength + 4);
     this.ctx.textAlign = 'left';
   }
 
@@ -169,9 +236,9 @@ export class UIRenderer {
     const y = VIEWPORT_Y + VIEWPORT_HEIGHT;
     const height = SCREEN_HEIGHT - y;
 
-    // Background
-    this.ctx.fillStyle = '#1a1a1a';
-    this.ctx.fillRect(0, y, SCREEN_WIDTH, height);
+    // Textured stone background
+    const panelTexture = this.uiTexGen.generateStonePanel(SCREEN_WIDTH, height);
+    this.ctx.putImageData(panelTexture, 0, y);
 
     // Draw three sections
     this.drawHandSlots(0, y);
@@ -180,71 +247,90 @@ export class UIRenderer {
   }
 
   private drawHandSlots(x: number, y: number): void {
-    // Left hand slot
-    this.ctx.fillStyle = '#333333';
-    this.ctx.fillRect(x + 5, y + 3, 40, 25);
-    this.ctx.strokeStyle = '#666666';
-    this.ctx.strokeRect(x + 5, y + 3, 40, 25);
+    // Textured item slots
+    const leftSlot = this.uiTexGen.generateItemSlot(40, 25);
+    this.ctx.putImageData(leftSlot, x + 5, y + 3);
 
-    // Right hand slot
-    this.ctx.fillStyle = '#333333';
-    this.ctx.fillRect(x + 50, y + 3, 40, 25);
-    this.ctx.strokeStyle = '#666666';
-    this.ctx.strokeRect(x + 50, y + 3, 40, 25);
+    const rightSlot = this.uiTexGen.generateItemSlot(40, 25);
+    this.ctx.putImageData(rightSlot, x + 50, y + 3);
 
-    // Labels
-    this.ctx.fillStyle = '#888888';
-    this.ctx.font = '6px monospace';
+    // Labels with shadow effect
+    this.ctx.font = '8px monospace';
+    this.ctx.fillStyle = '#000000';
+    this.ctx.fillText('L', x + 23, y + 18);
+    this.ctx.fillText('R', x + 68, y + 18);
+    this.ctx.fillStyle = '#aa9977';
     this.ctx.fillText('L', x + 22, y + 17);
     this.ctx.fillText('R', x + 67, y + 17);
   }
 
   private drawMovementPanel(x: number, y: number): void {
-    // Movement arrows background
-    this.ctx.fillStyle = '#222222';
-    this.ctx.fillRect(x + 15, y + 1, 65, 30);
+    // Movement panel recessed background
+    const panelBg = this.uiTexGen.generateItemSlot(65, 30);
+    this.ctx.putImageData(panelBg, x + 15, y + 1);
 
-    // Forward button
-    this.drawButton(x + 35, y + 2, 25, 10, '^');
+    // Forward button with arrow
+    this.drawArrowButton(x + 35, y + 2, 25, 10, 'up');
 
     // Turn left button
-    this.drawButton(x + 18, y + 13, 14, 10, '<');
+    this.drawArrowButton(x + 18, y + 13, 14, 10, 'left');
 
-    // Strafe left
-    this.drawButton(x + 35, y + 13, 10, 10, 'SL');
+    // Strafe left - use text button
+    this.drawTexturedButton(x + 35, y + 13, 10, 10, '<');
 
-    // Strafe right
-    this.drawButton(x + 48, y + 13, 10, 10, 'SR');
+    // Strafe right - use text button
+    this.drawTexturedButton(x + 48, y + 13, 10, 10, '>');
 
     // Turn right button
-    this.drawButton(x + 63, y + 13, 14, 10, '>');
+    this.drawArrowButton(x + 63, y + 13, 14, 10, 'right');
 
     // Backward button
-    this.drawButton(x + 35, y + 24, 25, 6, 'v');
+    this.drawArrowButton(x + 35, y + 24, 25, 6, 'down');
   }
 
-  private drawButton(x: number, y: number, width: number, height: number, label: string): void {
-    this.ctx.fillStyle = '#444444';
-    this.ctx.fillRect(x, y, width, height);
-    this.ctx.strokeStyle = '#666666';
-    this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(x, y, width, height);
+  private drawArrowButton(x: number, y: number, width: number, height: number, direction: 'up' | 'down' | 'left' | 'right'): void {
+    const buttonTex = this.uiTexGen.generateArrowButton(width, height, direction);
+    this.ctx.putImageData(buttonTex, x, y);
+  }
 
-    this.ctx.fillStyle = '#AAAAAA';
+  private drawTexturedButton(x: number, y: number, width: number, height: number, label: string): void {
+    const buttonTex = this.uiTexGen.generateMetalButton(width, height, false);
+    this.ctx.putImageData(buttonTex, x, y);
+
+    // Draw label with shadow
     this.ctx.font = '6px monospace';
     this.ctx.textAlign = 'center';
+    this.ctx.fillStyle = '#000000';
+    this.ctx.fillText(label, x + width / 2 + 1, y + height / 2 + 3);
+    this.ctx.fillStyle = '#cccccc';
     this.ctx.fillText(label, x + width / 2, y + height / 2 + 2);
     this.ctx.textAlign = 'left';
   }
 
   private drawRightPanel(x: number, y: number): void {
-    // Placeholder for spell runes / champion sheet / inventory
-    this.ctx.fillStyle = '#222222';
-    this.ctx.fillRect(x + 5, y + 1, SCREEN_WIDTH - x - 10, 30);
+    // Textured panel for spell runes / actions
+    const panelWidth = SCREEN_WIDTH - x - 10;
+    const panelSlot = this.uiTexGen.generateItemSlot(panelWidth, 30);
+    this.ctx.putImageData(panelSlot, x + 5, y + 1);
 
-    this.ctx.fillStyle = '#666666';
+    // Action label with shadow
     this.ctx.font = '8px monospace';
-    this.ctx.fillText('ACTIONS', x + 20, y + 18);
+    this.ctx.fillStyle = '#000000';
+    this.ctx.fillText('ACTIONS', x + 36, y + 19);
+    this.ctx.fillStyle = '#aa9977';
+    this.ctx.fillText('ACTIONS', x + 35, y + 18);
+
+    // Draw small rune placeholders
+    const runeSize = 8;
+    const runeY = y + 5;
+    for (let i = 0; i < 6; i++) {
+      const runeX = x + 75 + i * (runeSize + 2);
+      this.ctx.fillStyle = '#2a2622';
+      this.ctx.fillRect(runeX, runeY, runeSize, runeSize);
+      this.ctx.strokeStyle = '#443322';
+      this.ctx.lineWidth = 1;
+      this.ctx.strokeRect(runeX, runeY, runeSize, runeSize);
+    }
   }
 
   getButtonAt(x: number, y: number): ButtonRect | undefined {

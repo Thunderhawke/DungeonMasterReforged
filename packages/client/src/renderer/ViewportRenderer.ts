@@ -5,6 +5,8 @@ import {
   DungeonLevel, PartyState, Direction, DungeonTile, CreatureInstance,
   turnLeft, turnRight, DirectionVectors, getCreatureDefinition
 } from '@dm/shared';
+import { TextureGenerator } from './TextureGenerator';
+import { CreatureSpriteGenerator } from './CreatureSpriteGenerator';
 
 // Wall segment position in the viewport
 interface WallSegment {
@@ -70,9 +72,13 @@ const VIEW_TILES: Array<{dx: number; dy: number; distance: number; lateral: numb
 
 export class ViewportRenderer {
   private ctx: CanvasRenderingContext2D;
+  private textureGen: TextureGenerator;
+  private creatureSpriteGen: CreatureSpriteGenerator;
 
   constructor(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx;
+    this.textureGen = new TextureGenerator();
+    this.creatureSpriteGen = new CreatureSpriteGenerator();
   }
 
   render(level: DungeonLevel, party: PartyState): void {
@@ -165,39 +171,45 @@ export class ViewportRenderer {
   }
 
   private drawFloorAndCeiling(): void {
-    // Ceiling (upper half)
-    this.ctx.fillStyle = COLORS.CEILING;
-    this.ctx.fillRect(VIEWPORT_X, VIEWPORT_Y, VIEWPORT_WIDTH, VIEWPORT_HEIGHT / 2);
+    // Generate and draw textured ceiling
+    const ceilingTexture = this.textureGen.generateCeilingTexture(VIEWPORT_WIDTH, VIEWPORT_HEIGHT / 2);
+    this.ctx.putImageData(ceilingTexture, VIEWPORT_X, VIEWPORT_Y);
 
-    // Floor (lower half)
-    this.ctx.fillStyle = COLORS.FLOOR;
-    this.ctx.fillRect(VIEWPORT_X, VIEWPORT_Y + VIEWPORT_HEIGHT / 2, VIEWPORT_WIDTH, VIEWPORT_HEIGHT / 2);
+    // Generate and draw textured floor
+    const floorTexture = this.textureGen.generateFloorTexture(VIEWPORT_WIDTH, VIEWPORT_HEIGHT / 2);
+    this.ctx.putImageData(floorTexture, VIEWPORT_X, VIEWPORT_Y + VIEWPORT_HEIGHT / 2);
   }
 
   private drawWallSegment(segment: WallSegment, color: string, isDoor?: boolean, isOpen?: boolean): void {
     const x = VIEWPORT_X + segment.x;
     const y = VIEWPORT_Y + segment.y;
 
-    this.ctx.fillStyle = color;
-    this.ctx.fillRect(x, y, segment.width, segment.height);
-
-    // Draw border to distinguish wall segments
-    this.ctx.strokeStyle = this.darkenColor(color, 0.3);
-    this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(x, y, segment.width, segment.height);
-
-    // Add door frame indicator
-    if (isDoor && !isOpen) {
-      // Draw door frame
-      this.ctx.strokeStyle = '#332211';
-      this.ctx.lineWidth = 2;
-      this.ctx.strokeRect(x + 4, y + 4, segment.width - 8, segment.height - 8);
-
-      // Draw door handle
-      this.ctx.fillStyle = '#886644';
-      const handleX = x + segment.width / 2 + 10;
-      const handleY = y + segment.height / 2;
-      this.ctx.fillRect(handleX, handleY, 4, 8);
+    if (isDoor) {
+      // Use door texture
+      const doorTexture = this.textureGen.generateDoorTexture(
+        segment.width,
+        segment.height,
+        isOpen ?? false,
+        segment.distance
+      );
+      this.ctx.putImageData(doorTexture, x, y);
+    } else if (segment.face === 'front') {
+      // Use brick wall texture for front-facing walls
+      const wallTexture = this.textureGen.generateWallTexture(
+        segment.width,
+        segment.height,
+        segment.distance
+      );
+      this.ctx.putImageData(wallTexture, x, y);
+    } else {
+      // Use side wall texture with gradient
+      const sideTexture = this.textureGen.generateSideWallTexture(
+        segment.width,
+        segment.height,
+        segment.distance,
+        segment.face as 'left' | 'right'
+      );
+      this.ctx.putImageData(sideTexture, x, y);
     }
   }
 
@@ -345,7 +357,7 @@ export class ViewportRenderer {
     if (!def) return;
 
     // Calculate creature size based on distance
-    const baseSize = 40;
+    const baseSize = 48;
     const size = Math.floor(baseSize / distance);
 
     // Calculate position
@@ -355,20 +367,20 @@ export class ViewportRenderer {
     const centerX = VIEWPORT_X + segment.x + segment.width / 2;
     const centerY = VIEWPORT_Y + segment.y + segment.height / 2;
 
-    // Draw creature as colored shape (placeholder)
-    const creatureColor = this.getCreatureColor(def.name);
+    // Get the creature sprite
+    const sprite = this.creatureSpriteGen.generateCreatureSprite(def.name, size);
 
-    // Body
-    this.ctx.fillStyle = creatureColor;
-    this.ctx.fillRect(centerX - size / 2, centerY - size / 2, size, size);
+    // Draw the sprite centered at the position
+    const drawX = Math.floor(centerX - size / 2);
+    const drawY = Math.floor(centerY - size / 2);
 
-    // Eyes (if close enough)
-    if (distance <= 2) {
-      this.ctx.fillStyle = '#FF0000';
-      const eyeSize = Math.max(2, size / 8);
-      const eyeY = centerY - size / 4;
-      this.ctx.fillRect(centerX - size / 4 - eyeSize / 2, eyeY, eyeSize, eyeSize);
-      this.ctx.fillRect(centerX + size / 4 - eyeSize / 2, eyeY, eyeSize, eyeSize);
+    // Use putImageData for the sprite
+    // We need to handle transparency properly by drawing to a temp canvas first
+    const tempCanvas = new OffscreenCanvas(size, size);
+    const tempCtx = tempCanvas.getContext('2d');
+    if (tempCtx) {
+      tempCtx.putImageData(sprite.imageData, 0, 0);
+      this.ctx.drawImage(tempCanvas, drawX, drawY);
     }
 
     // Health bar (if damaged)
@@ -398,29 +410,4 @@ export class ViewportRenderer {
     }
   }
 
-  private getCreatureColor(name: string): string {
-    // Assign colors based on creature name
-    const colorMap: Record<string, string> = {
-      'Screamer': '#88FF88',
-      'Mummy': '#AA8866',
-      'Trooper': '#4466AA',
-      'Magenta Worm': '#AA44AA',
-      'Rock Pile': '#666666',
-      'Pain Rat': '#AA6644',
-      'Animated Armor': '#888888',
-      'Skeleton': '#CCCCAA',
-      'Oitu': '#6666AA',
-      'Couatl': '#44AA44',
-      'Giant Wasp': '#AAAA44',
-      'Fire Drake': '#FF6644',
-      'Red Dragon': '#FF4444',
-      'Stone Golem': '#777777',
-      'Water Elemental': '#4488CC',
-      'Rust Monster': '#AA6633',
-      'Vexirk': '#663366',
-      'Giggler': '#88AA44',
-      'Lord Chaos': '#440044'
-    };
-    return colorMap[name] ?? '#AA4444';
-  }
 }
