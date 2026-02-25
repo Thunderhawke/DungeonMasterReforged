@@ -1,5 +1,8 @@
 // Procedural texture generator for dungeon graphics
 // Creates original pixel-art style textures inspired by classic dungeon crawlers
+// Uses authentic Dungeon Master 16-color palette
+
+import { DM_PALETTE, DUNGEON_COLORS, hexToRgb, darkenColor } from './DMPalette';
 
 export class TextureGenerator {
   private canvas: OffscreenCanvas;
@@ -23,9 +26,9 @@ export class TextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Base color darkens with distance
-    const baseBrightness = Math.floor(140 - distance * 25);
-    const baseColor = `rgb(${baseBrightness}, ${baseBrightness - 10}, ${baseBrightness - 20})`;
+    // Use DM palette colors - darken based on distance
+    const distanceFactor = distance * 0.15;
+    const baseColor = darkenColor(DUNGEON_COLORS.WALL_BASE, distanceFactor);
 
     // Fill base
     this.ctx.fillStyle = baseColor;
@@ -36,9 +39,8 @@ export class TextureGenerator {
     const brickWidth = Math.max(16, Math.floor(32 / distance));
     const mortarWidth = Math.max(1, Math.floor(2 / distance));
 
-    // Mortar color (darker)
-    const mortarBrightness = baseBrightness - 40;
-    this.ctx.fillStyle = `rgb(${mortarBrightness}, ${mortarBrightness - 5}, ${mortarBrightness - 10})`;
+    // Mortar color (darker brown from DM palette)
+    this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.WALL_MORTAR, distanceFactor + 0.2);
 
     // Draw horizontal mortar lines
     for (let y = 0; y < height; y += brickHeight) {
@@ -79,15 +81,15 @@ export class TextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Stone floor base color
-    this.ctx.fillStyle = '#4a3c2a';
+    // Stone floor using DM palette
+    this.ctx.fillStyle = DUNGEON_COLORS.FLOOR_BASE;
     this.ctx.fillRect(0, 0, width, height);
 
     // Draw stone tile pattern
     const tileSize = 16;
     const gapWidth = 1;
 
-    this.ctx.fillStyle = '#3a2c1a';
+    this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.FLOOR_ACCENT, 0.3);
     for (let y = 0; y < height; y += tileSize) {
       this.ctx.fillRect(0, y, width, gapWidth);
     }
@@ -118,8 +120,8 @@ export class TextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Dark ceiling
-    this.ctx.fillStyle = '#1a1815';
+    // Dark ceiling using DM palette
+    this.ctx.fillStyle = DUNGEON_COLORS.CEILING;
     this.ctx.fillRect(0, 0, width, height);
 
     // Add subtle stone texture
@@ -145,26 +147,27 @@ export class TextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
+    const distanceFactor = distance * 0.15;
+
     if (isOpen) {
       // Dark opening
-      this.ctx.fillStyle = '#0a0806';
+      this.ctx.fillStyle = DM_PALETTE.BLACK;
       this.ctx.fillRect(0, 0, width, height);
 
-      // Door frame
+      // Door frame using DM palette
       const frameWidth = Math.max(4, Math.floor(8 / distance));
-      this.ctx.fillStyle = '#3a2a1a';
+      this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.DOOR_WOOD, distanceFactor);
       this.ctx.fillRect(0, 0, frameWidth, height);
       this.ctx.fillRect(width - frameWidth, 0, frameWidth, height);
       this.ctx.fillRect(0, 0, width, frameWidth);
     } else {
-      // Wooden door base
-      const baseBrightness = Math.floor(100 - distance * 15);
-      this.ctx.fillStyle = `rgb(${baseBrightness + 20}, ${baseBrightness}, ${baseBrightness - 30})`;
+      // Wooden door base using DM palette brown
+      this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.DOOR_WOOD, distanceFactor);
       this.ctx.fillRect(0, 0, width, height);
 
       // Wood grain (vertical lines)
       const grainSpacing = Math.max(3, Math.floor(6 / distance));
-      this.ctx.strokeStyle = `rgb(${baseBrightness - 10}, ${baseBrightness - 20}, ${baseBrightness - 50})`;
+      this.ctx.strokeStyle = darkenColor(DM_PALETTE.DARK_ORANGE, distanceFactor + 0.3);
       this.ctx.lineWidth = 1;
       for (let x = grainSpacing; x < width; x += grainSpacing) {
         this.ctx.beginPath();
@@ -175,25 +178,25 @@ export class TextureGenerator {
 
       // Door frame
       const frameWidth = Math.max(3, Math.floor(6 / distance));
-      this.ctx.fillStyle = '#2a1a0a';
+      this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.DOOR_FRAME, distanceFactor);
       this.ctx.fillRect(0, 0, frameWidth, height);
       this.ctx.fillRect(width - frameWidth, 0, frameWidth, height);
       this.ctx.fillRect(0, 0, width, frameWidth);
       this.ctx.fillRect(0, height - frameWidth, width, frameWidth);
 
-      // Metal reinforcements
+      // Metal reinforcements using DM palette gray
       const bandHeight = Math.max(4, Math.floor(8 / distance));
-      this.ctx.fillStyle = '#444444';
+      this.ctx.fillStyle = darkenColor(DM_PALETTE.GRAY, distanceFactor);
       this.ctx.fillRect(frameWidth, height * 0.2, width - frameWidth * 2, bandHeight);
       this.ctx.fillRect(frameWidth, height * 0.8 - bandHeight, width - frameWidth * 2, bandHeight);
 
-      // Door handle
+      // Door handle using DM palette silver
       const handleSize = Math.max(4, Math.floor(8 / distance));
-      this.ctx.fillStyle = '#666666';
+      this.ctx.fillStyle = darkenColor(DM_PALETTE.SILVER, distanceFactor);
       this.ctx.fillRect(width * 0.7, height * 0.45, handleSize, handleSize * 2);
 
       // Metal studs
-      this.ctx.fillStyle = '#555555';
+      this.ctx.fillStyle = darkenColor(DM_PALETTE.GRAY, distanceFactor + 0.2);
       const studSize = Math.max(2, Math.floor(4 / distance));
       const studSpacing = Math.max(8, Math.floor(16 / distance));
       for (let y = frameWidth + studSpacing; y < height - frameWidth - studSize; y += studSpacing) {
@@ -217,24 +220,25 @@ export class TextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Base color with perspective darkening
-    const baseBrightness = Math.floor(120 - distance * 20);
+    // Use DM palette colors with perspective darkening
+    const distanceFactor = distance * 0.15;
+    const baseColor = darkenColor(DUNGEON_COLORS.WALL_BASE, distanceFactor);
+    const darkColor = darkenColor(DUNGEON_COLORS.WALL_DARK, distanceFactor);
 
     // Create gradient for depth
     const gradient = this.ctx.createLinearGradient(
       side === 'left' ? width : 0, 0,
       side === 'left' ? 0 : width, 0
     );
-    gradient.addColorStop(0, `rgb(${baseBrightness}, ${baseBrightness - 10}, ${baseBrightness - 20})`);
-    gradient.addColorStop(1, `rgb(${baseBrightness - 30}, ${baseBrightness - 40}, ${baseBrightness - 50})`);
+    gradient.addColorStop(0, baseColor);
+    gradient.addColorStop(1, darkColor);
 
     this.ctx.fillStyle = gradient;
     this.ctx.fillRect(0, 0, width, height);
 
     // Add brick pattern with perspective
     const brickHeight = Math.max(6, Math.floor(12 / distance));
-    const mortarBrightness = baseBrightness - 40;
-    this.ctx.fillStyle = `rgb(${mortarBrightness}, ${mortarBrightness - 5}, ${mortarBrightness - 10})`;
+    this.ctx.fillStyle = darkenColor(DUNGEON_COLORS.WALL_MORTAR, distanceFactor + 0.3);
 
     for (let y = 0; y < height; y += brickHeight) {
       this.ctx.fillRect(0, y, width, 1);

@@ -1,5 +1,8 @@
 // UI texture generator for dungeon-style interface elements
 // Creates beveled panels, stone frames, and metallic buttons
+// Uses authentic Dungeon Master 16-color palette
+
+import { DM_PALETTE, UI_COLORS, darkenColor, lightenColor } from './DMPalette';
 
 export class UITextureGenerator {
   private canvas: OffscreenCanvas;
@@ -23,8 +26,8 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Dark stone base
-    this.ctx.fillStyle = '#1a1815';
+    // Dark stone base using DM palette
+    this.ctx.fillStyle = UI_COLORS.PANEL_DARK;
     this.ctx.fillRect(0, 0, width, height);
 
     // Add stone texture variation
@@ -53,10 +56,10 @@ export class UITextureGenerator {
     // Transparent interior
     this.ctx.clearRect(0, 0, width, height);
 
-    // Metal frame colors
-    const highlight = '#888888';
-    const midtone = '#555555';
-    const shadow = '#333333';
+    // Metal frame colors using DM palette
+    const highlight = DM_PALETTE.SILVER;
+    const midtone = DM_PALETTE.GRAY;
+    const shadow = DM_PALETTE.DARK_GRAY;
 
     // Top edge (highlight)
     this.ctx.fillStyle = highlight;
@@ -102,14 +105,14 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Button base
-    const baseColor = pressed ? '#3a3a3a' : '#4a4a4a';
+    // Button base using DM palette
+    const baseColor = pressed ? darkenColor(UI_COLORS.BUTTON_BASE, 0.2) : UI_COLORS.BUTTON_BASE;
     this.ctx.fillStyle = baseColor;
     this.ctx.fillRect(0, 0, width, height);
 
-    // Bevel colors
-    const topLeft = pressed ? '#333333' : '#666666';
-    const bottomRight = pressed ? '#555555' : '#2a2a2a';
+    // Bevel colors using DM palette
+    const topLeft = pressed ? UI_COLORS.BUTTON_SHADOW : UI_COLORS.BUTTON_HIGHLIGHT;
+    const bottomRight = pressed ? DM_PALETTE.GRAY : UI_COLORS.BUTTON_SHADOW;
 
     // Top edge
     this.ctx.fillStyle = topLeft;
@@ -148,28 +151,28 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Dark interior
-    this.ctx.fillStyle = '#1a1512';
+    // Dark interior using DM palette
+    this.ctx.fillStyle = UI_COLORS.PANEL_DARK;
     this.ctx.fillRect(0, 0, width, height);
 
-    // Ornate gold/bronze frame
+    // Ornate gold/bronze frame using DM palette
     const frameWidth = 2;
 
-    // Outer highlight
-    this.ctx.fillStyle = '#aa8844';
+    // Outer highlight - using DM palette orange for gold effect
+    this.ctx.fillStyle = UI_COLORS.FRAME_GOLD;
     this.ctx.fillRect(0, 0, width, frameWidth);
     this.ctx.fillRect(0, 0, frameWidth, height);
 
     // Outer shadow
-    this.ctx.fillStyle = '#664422';
+    this.ctx.fillStyle = UI_COLORS.FRAME_DARK;
     this.ctx.fillRect(0, height - frameWidth, width, frameWidth);
     this.ctx.fillRect(width - frameWidth, 0, frameWidth, height);
 
     // Inner border
-    this.ctx.fillStyle = '#553311';
+    this.ctx.fillStyle = darkenColor(UI_COLORS.FRAME_DARK, 0.3);
     this.ctx.fillRect(frameWidth, frameWidth, width - frameWidth * 2, 1);
     this.ctx.fillRect(frameWidth, frameWidth, 1, height - frameWidth * 2);
-    this.ctx.fillStyle = '#886633';
+    this.ctx.fillStyle = lightenColor(UI_COLORS.FRAME_DARK, 0.2);
     this.ctx.fillRect(frameWidth, height - frameWidth - 1, width - frameWidth * 2, 1);
     this.ctx.fillRect(width - frameWidth - 1, frameWidth, 1, height - frameWidth * 2);
 
@@ -201,28 +204,28 @@ export class UITextureGenerator {
     const centerY = size / 2;
     const radius = size / 2 - 2;
 
-    // Compass rose background
-    this.ctx.fillStyle = '#2a2520';
+    // Compass rose background using DM palette
+    this.ctx.fillStyle = UI_COLORS.PANEL_BASE;
     this.ctx.beginPath();
     this.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     this.ctx.fill();
 
-    // Gold border
-    this.ctx.strokeStyle = '#aa8844';
+    // Gold border using DM palette orange
+    this.ctx.strokeStyle = UI_COLORS.FRAME_GOLD;
     this.ctx.lineWidth = 2;
     this.ctx.beginPath();
     this.ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
     this.ctx.stroke();
 
     // Inner ring
-    this.ctx.strokeStyle = '#664422';
+    this.ctx.strokeStyle = UI_COLORS.FRAME_DARK;
     this.ctx.lineWidth = 1;
     this.ctx.beginPath();
     this.ctx.arc(centerX, centerY, radius - 3, 0, Math.PI * 2);
     this.ctx.stroke();
 
     // Cardinal direction marks
-    this.ctx.fillStyle = '#886644';
+    this.ctx.fillStyle = lightenColor(UI_COLORS.FRAME_DARK, 0.3);
     const markLength = 4;
     // North
     this.ctx.fillRect(centerX - 1, 4, 2, markLength);
@@ -248,17 +251,17 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Dark recessed background
-    this.ctx.fillStyle = '#0a0808';
+    // Dark recessed background using DM palette
+    this.ctx.fillStyle = UI_COLORS.PANEL_DARK;
     this.ctx.fillRect(0, 0, width, height);
 
     // Inner shadow (top-left)
-    this.ctx.fillStyle = '#050404';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(0, 0, width, 1);
     this.ctx.fillRect(0, 0, 1, height);
 
     // Inner highlight (bottom-right)
-    this.ctx.fillStyle = '#1a1515';
+    this.ctx.fillStyle = UI_COLORS.PANEL_BASE;
     this.ctx.fillRect(0, height - 1, width, 1);
     this.ctx.fillRect(width - 1, 0, 1, height);
 
@@ -277,22 +280,22 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Recessed dark area
-    this.ctx.fillStyle = '#1a1612';
+    // Recessed dark area using DM palette
+    this.ctx.fillStyle = UI_COLORS.PANEL_DARK;
     this.ctx.fillRect(0, 0, width, height);
 
     // Shadow edges (top, left)
-    this.ctx.fillStyle = '#0a0808';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(0, 0, width, 2);
     this.ctx.fillRect(0, 0, 2, height);
 
     // Highlight edges (bottom, right)
-    this.ctx.fillStyle = '#3a3632';
+    this.ctx.fillStyle = UI_COLORS.PANEL_BASE;
     this.ctx.fillRect(0, height - 1, width, 1);
     this.ctx.fillRect(width - 1, 0, 1, height);
 
     // Subtle inner glow line
-    this.ctx.fillStyle = '#2a2622';
+    this.ctx.fillStyle = darkenColor(UI_COLORS.PANEL_BASE, 0.3);
     this.ctx.fillRect(2, height - 2, width - 3, 1);
     this.ctx.fillRect(width - 2, 2, 1, height - 3);
 
@@ -319,24 +322,24 @@ export class UITextureGenerator {
     this.canvas.width = width;
     this.canvas.height = height;
 
-    // Button base with metal texture
+    // Button base with metal texture using DM palette
     const gradient = this.ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#5a5a5a');
-    gradient.addColorStop(0.5, '#4a4a4a');
-    gradient.addColorStop(1, '#3a3a3a');
+    gradient.addColorStop(0, lightenColor(UI_COLORS.BUTTON_BASE, 0.1));
+    gradient.addColorStop(0.5, UI_COLORS.BUTTON_BASE);
+    gradient.addColorStop(1, darkenColor(UI_COLORS.BUTTON_BASE, 0.2));
     this.ctx.fillStyle = gradient;
     this.ctx.fillRect(0, 0, width, height);
 
-    // Bevel
-    this.ctx.fillStyle = '#6a6a6a';
+    // Bevel using DM palette
+    this.ctx.fillStyle = UI_COLORS.BUTTON_HIGHLIGHT;
     this.ctx.fillRect(0, 0, width, 1);
     this.ctx.fillRect(0, 0, 1, height);
-    this.ctx.fillStyle = '#2a2a2a';
+    this.ctx.fillStyle = UI_COLORS.BUTTON_SHADOW;
     this.ctx.fillRect(0, height - 1, width, 1);
     this.ctx.fillRect(width - 1, 0, 1, height);
 
-    // Draw arrow
-    this.ctx.fillStyle = '#cccccc';
+    // Draw arrow using DM palette silver
+    this.ctx.fillStyle = DM_PALETTE.SILVER;
     const centerX = width / 2;
     const centerY = height / 2;
     const arrowSize = Math.min(width, height) * 0.4;
@@ -367,8 +370,8 @@ export class UITextureGenerator {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // Arrow shadow
-    this.ctx.fillStyle = '#888888';
+    // Arrow shadow using DM palette
+    this.ctx.fillStyle = DM_PALETTE.LIGHT_GRAY;
     this.ctx.fill();
 
     const imageData = this.ctx.getImageData(0, 0, width, height);

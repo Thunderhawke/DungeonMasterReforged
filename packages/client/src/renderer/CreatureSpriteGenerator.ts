@@ -1,5 +1,8 @@
 // Procedural creature sprite generator
 // Creates original pixel-art style creatures inspired by classic dungeon crawlers
+// Uses authentic Dungeon Master 16-color palette
+
+import { DM_PALETTE, CREATURE_COLORS, darkenColor, lightenColor } from './DMPalette';
 
 export interface CreatureSprite {
   imageData: ImageData;
@@ -106,28 +109,28 @@ export class CreatureSpriteGenerator {
   }
 
   private drawScreamer(size: number): void {
-    const scale = size / 32;
+    const colors = CREATURE_COLORS.Screamer;
 
     // Screamer: a green tree-like fungus creature
-    // Body (rounded fungus shape)
-    this.ctx.fillStyle = '#55AA55';
+    // Body (rounded fungus shape) - using DM palette green
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.35, size * 0.4);
 
     // Darker patches
-    this.ctx.fillStyle = '#448844';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.3);
     this.drawEllipse(size * 0.35, size * 0.5, size * 0.12, size * 0.15);
     this.drawEllipse(size * 0.65, size * 0.6, size * 0.1, size * 0.12);
 
     // Stem/base
-    this.ctx.fillStyle = '#336633';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.5);
     this.ctx.fillRect(size * 0.4, size * 0.75, size * 0.2, size * 0.2);
 
     // Mouth (screaming)
-    this.ctx.fillStyle = '#220000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.drawEllipse(size / 2, size * 0.45, size * 0.15, size * 0.12);
 
-    // Eyes (glowing)
-    this.ctx.fillStyle = '#FFFF00';
+    // Eyes (glowing) - using DM palette yellow
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.35, size * 0.3, size * 0.08, size * 0.06);
     this.ctx.fillRect(size * 0.57, size * 0.3, size * 0.08, size * 0.06);
 
@@ -136,17 +139,19 @@ export class CreatureSpriteGenerator {
   }
 
   private drawMummy(size: number): void {
-    // Mummy: wrapped humanoid figure
+    const colors = CREATURE_COLORS.Mummy;
+
+    // Mummy: wrapped humanoid figure - using DM palette tan
     // Body
-    this.ctx.fillStyle = '#AA9977';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.35, size * 0.25, size * 0.3, size * 0.5);
 
     // Head
-    this.ctx.fillStyle = '#998866';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.1);
     this.drawEllipse(size / 2, size * 0.2, size * 0.15, size * 0.15);
 
     // Bandage wrapping lines
-    this.ctx.strokeStyle = '#776655';
+    this.ctx.strokeStyle = darkenColor(colors.primary, 0.3);
     this.ctx.lineWidth = Math.max(1, size / 16);
     for (let y = size * 0.1; y < size * 0.75; y += size * 0.08) {
       this.ctx.beginPath();
@@ -156,7 +161,7 @@ export class CreatureSpriteGenerator {
     }
 
     // Arms (reaching out)
-    this.ctx.fillStyle = '#AA9977';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.15, size * 0.35, size * 0.2, size * 0.08);
     this.ctx.fillRect(size * 0.65, size * 0.35, size * 0.2, size * 0.08);
 
@@ -165,12 +170,12 @@ export class CreatureSpriteGenerator {
     this.ctx.fillRect(size * 0.52, size * 0.7, size * 0.1, size * 0.25);
 
     // Dark eye sockets
-    this.ctx.fillStyle = '#331100';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.4, size * 0.15, size * 0.06, size * 0.05);
     this.ctx.fillRect(size * 0.54, size * 0.15, size * 0.06, size * 0.05);
 
-    // Glowing eyes
-    this.ctx.fillStyle = '#FF6600';
+    // Glowing eyes - using DM palette orange
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.41, size * 0.16, size * 0.04, size * 0.03);
     this.ctx.fillRect(size * 0.55, size * 0.16, size * 0.04, size * 0.03);
 
@@ -178,8 +183,10 @@ export class CreatureSpriteGenerator {
   }
 
   private drawSkeleton(size: number): void {
-    // Skeleton: bone-white humanoid
-    this.ctx.fillStyle = '#DDDDCC';
+    const colors = CREATURE_COLORS.Skeleton;
+
+    // Skeleton: bone-white humanoid - using DM palette white
+    this.ctx.fillStyle = colors.primary;
 
     // Skull
     this.drawEllipse(size / 2, size * 0.15, size * 0.12, size * 0.12);
@@ -207,77 +214,81 @@ export class CreatureSpriteGenerator {
     this.ctx.fillRect(size * 0.78, size * 0.28, size * 0.04, size * 0.25);
 
     // Eye sockets
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(size * 0.42, size * 0.12, size * 0.05, size * 0.05);
     this.ctx.fillRect(size * 0.53, size * 0.12, size * 0.05, size * 0.05);
 
-    // Red eyes
-    this.ctx.fillStyle = '#FF0000';
+    // Red eyes - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.43, size * 0.13, size * 0.03, size * 0.03);
     this.ctx.fillRect(size * 0.54, size * 0.13, size * 0.03, size * 0.03);
   }
 
   private drawTrooper(size: number): void {
-    // Trooper: armored humanoid soldier
+    const colors = CREATURE_COLORS.Trooper;
+
+    // Trooper: armored humanoid soldier - using DM palette blue
     // Body armor
-    this.ctx.fillStyle = '#4466AA';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.3, size * 0.25, size * 0.4, size * 0.4);
 
     // Helmet
-    this.ctx.fillStyle = '#5577BB';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.2);
     this.drawEllipse(size / 2, size * 0.15, size * 0.18, size * 0.15);
 
     // Visor
-    this.ctx.fillStyle = '#112233';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(size * 0.35, size * 0.12, size * 0.3, size * 0.08);
 
     // Arms
-    this.ctx.fillStyle = '#3355AA';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.2);
     this.ctx.fillRect(size * 0.15, size * 0.3, size * 0.15, size * 0.3);
     this.ctx.fillRect(size * 0.7, size * 0.3, size * 0.15, size * 0.3);
 
     // Legs
-    this.ctx.fillStyle = '#334488';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.3);
     this.ctx.fillRect(size * 0.32, size * 0.65, size * 0.15, size * 0.3);
     this.ctx.fillRect(size * 0.53, size * 0.65, size * 0.15, size * 0.3);
 
-    // Weapon (sword)
-    this.ctx.fillStyle = '#888888';
+    // Weapon (sword) - using DM palette silver
+    this.ctx.fillStyle = DM_PALETTE.SILVER;
     this.ctx.fillRect(size * 0.82, size * 0.25, size * 0.05, size * 0.4);
-    this.ctx.fillStyle = '#AA8844';
+    this.ctx.fillStyle = DM_PALETTE.ORANGE;
     this.ctx.fillRect(size * 0.8, size * 0.62, size * 0.09, size * 0.06);
 
     this.addNoise(0.08);
   }
 
   private drawGiggler(size: number): void {
-    // Giggler: small mischievous creature
+    const colors = CREATURE_COLORS.Giggler;
+
+    // Giggler: small mischievous creature - using DM palette bright green
     // Body
-    this.ctx.fillStyle = '#88AA44';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.3, size * 0.35);
 
     // Big grinning mouth
-    this.ctx.fillStyle = '#440000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.drawEllipse(size / 2, size * 0.6, size * 0.2, size * 0.1);
 
     // Teeth
-    this.ctx.fillStyle = '#FFFFFF';
+    this.ctx.fillStyle = DM_PALETTE.WHITE;
     for (let x = size * 0.35; x < size * 0.65; x += size * 0.06) {
       this.ctx.fillRect(x, size * 0.57, size * 0.04, size * 0.05);
     }
 
-    // Large eyes
-    this.ctx.fillStyle = '#FFFF00';
+    // Large eyes - using DM palette yellow
+    this.ctx.fillStyle = colors.eyes;
     this.drawEllipse(size * 0.38, size * 0.4, size * 0.1, size * 0.1);
     this.drawEllipse(size * 0.62, size * 0.4, size * 0.1, size * 0.1);
 
     // Pupils
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(size * 0.36, size * 0.38, size * 0.05, size * 0.05);
     this.ctx.fillRect(size * 0.6, size * 0.38, size * 0.05, size * 0.05);
 
     // Pointy ears
-    this.ctx.fillStyle = '#88AA44';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.2, size * 0.4);
     this.ctx.lineTo(size * 0.1, size * 0.15);
@@ -297,30 +308,32 @@ export class CreatureSpriteGenerator {
   }
 
   private drawPainRat(size: number): void {
-    // Pain Rat: mutant rat creature
+    const colors = CREATURE_COLORS['Pain Rat'];
+
+    // Pain Rat: mutant rat creature - using DM palette tan
     // Body
-    this.ctx.fillStyle = '#AA6644';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.35, size * 0.25);
 
     // Head
-    this.ctx.fillStyle = '#996644';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.1);
     this.drawEllipse(size * 0.7, size * 0.4, size * 0.2, size * 0.18);
 
     // Snout
-    this.ctx.fillStyle = '#885533';
+    this.ctx.fillStyle = colors.secondary;
     this.drawEllipse(size * 0.85, size * 0.42, size * 0.1, size * 0.08);
 
     // Ears
-    this.ctx.fillStyle = '#BB7755';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.2);
     this.drawEllipse(size * 0.6, size * 0.25, size * 0.08, size * 0.1);
     this.drawEllipse(size * 0.75, size * 0.25, size * 0.08, size * 0.1);
 
-    // Eyes (red, angry)
-    this.ctx.fillStyle = '#FF0000';
+    // Eyes (red, angry) - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.68, size * 0.36, size * 0.05, size * 0.04);
 
     // Tail
-    this.ctx.strokeStyle = '#885544';
+    this.ctx.strokeStyle = darkenColor(colors.primary, 0.2);
     this.ctx.lineWidth = Math.max(2, size / 12);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.2, size * 0.55);
@@ -328,7 +341,7 @@ export class CreatureSpriteGenerator {
     this.ctx.stroke();
 
     // Legs
-    this.ctx.fillStyle = '#996644';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.1);
     this.ctx.fillRect(size * 0.3, size * 0.72, size * 0.08, size * 0.15);
     this.ctx.fillRect(size * 0.45, size * 0.72, size * 0.08, size * 0.15);
     this.ctx.fillRect(size * 0.55, size * 0.72, size * 0.08, size * 0.15);
@@ -338,24 +351,26 @@ export class CreatureSpriteGenerator {
   }
 
   private drawRockPile(size: number): void {
-    // Rock Pile: animated rocks
-    this.ctx.fillStyle = '#666666';
+    const colors = CREATURE_COLORS['Rock Pile'];
+
+    // Rock Pile: animated rocks - using DM palette gray
+    this.ctx.fillStyle = colors.primary;
 
     // Main rock body
     this.drawEllipse(size / 2, size * 0.6, size * 0.4, size * 0.35);
 
     // Upper rocks
-    this.ctx.fillStyle = '#777777';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.drawEllipse(size * 0.4, size * 0.35, size * 0.2, size * 0.18);
     this.drawEllipse(size * 0.6, size * 0.3, size * 0.18, size * 0.15);
 
     // Small detail rocks
-    this.ctx.fillStyle = '#555555';
+    this.ctx.fillStyle = colors.secondary;
     this.drawEllipse(size * 0.3, size * 0.7, size * 0.12, size * 0.1);
     this.drawEllipse(size * 0.7, size * 0.65, size * 0.1, size * 0.08);
 
-    // Glowing eyes in darkness
-    this.ctx.fillStyle = '#FF4400';
+    // Glowing eyes in darkness - using DM palette orange
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.38, size * 0.32, size * 0.06, size * 0.04);
     this.ctx.fillRect(size * 0.56, size * 0.28, size * 0.06, size * 0.04);
 
@@ -363,29 +378,31 @@ export class CreatureSpriteGenerator {
   }
 
   private drawGiantWasp(size: number): void {
-    // Giant Wasp
+    const colors = CREATURE_COLORS['Giant Wasp'];
+
+    // Giant Wasp - using DM palette yellow and black
     // Abdomen (striped)
     for (let i = 0; i < 4; i++) {
-      this.ctx.fillStyle = i % 2 === 0 ? '#AAAA00' : '#111100';
+      this.ctx.fillStyle = i % 2 === 0 ? colors.primary : colors.secondary;
       const y = size * 0.5 + i * size * 0.1;
       this.drawEllipse(size / 2, y, size * 0.2 - i * 0.02, size * 0.08);
     }
 
     // Thorax
-    this.ctx.fillStyle = '#888800';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.3);
     this.drawEllipse(size / 2, size * 0.35, size * 0.15, size * 0.12);
 
     // Head
-    this.ctx.fillStyle = '#666600';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.5);
     this.drawEllipse(size / 2, size * 0.2, size * 0.12, size * 0.1);
 
-    // Eyes
-    this.ctx.fillStyle = '#FF0000';
+    // Eyes - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.drawEllipse(size * 0.42, size * 0.18, size * 0.06, size * 0.06);
     this.drawEllipse(size * 0.58, size * 0.18, size * 0.06, size * 0.06);
 
-    // Wings
-    this.ctx.fillStyle = 'rgba(200, 200, 255, 0.5)';
+    // Wings - using DM palette light gray with transparency
+    this.ctx.fillStyle = 'rgba(145, 145, 145, 0.5)';
     this.ctx.beginPath();
     this.ctx.ellipse(size * 0.25, size * 0.35, size * 0.2, size * 0.08, -0.5, 0, Math.PI * 2);
     this.ctx.fill();
@@ -394,7 +411,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Stinger
-    this.ctx.fillStyle = '#333300';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.6);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.45, size * 0.85);
     this.ctx.lineTo(size / 2, size * 0.98);
@@ -402,7 +419,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Legs
-    this.ctx.strokeStyle = '#444400';
+    this.ctx.strokeStyle = darkenColor(colors.primary, 0.4);
     this.ctx.lineWidth = Math.max(1, size / 20);
     for (let i = 0; i < 3; i++) {
       const y = size * 0.4 + i * size * 0.08;
@@ -418,24 +435,24 @@ export class CreatureSpriteGenerator {
   }
 
   private drawDragon(size: number, isRed: boolean): void {
-    const mainColor = isRed ? '#CC2222' : '#DD6622';
-    const darkColor = isRed ? '#881111' : '#AA4411';
+    // Use DM palette colors for dragons
+    const colors = isRed ? CREATURE_COLORS['Red Dragon'] : CREATURE_COLORS['Fire Drake'];
 
-    // Body
-    this.ctx.fillStyle = mainColor;
+    // Body - using DM palette red or orange
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.35, size * 0.3);
 
     // Neck and head
-    this.ctx.fillStyle = mainColor;
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size * 0.65, size * 0.3, size * 0.15, size * 0.2);
     this.drawEllipse(size * 0.75, size * 0.15, size * 0.15, size * 0.12);
 
     // Snout
-    this.ctx.fillStyle = darkColor;
+    this.ctx.fillStyle = colors.secondary;
     this.drawEllipse(size * 0.88, size * 0.18, size * 0.1, size * 0.06);
 
     // Wings
-    this.ctx.fillStyle = darkColor;
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.4, size * 0.45);
     this.ctx.lineTo(size * 0.05, size * 0.15);
@@ -446,7 +463,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Tail
-    this.ctx.strokeStyle = mainColor;
+    this.ctx.strokeStyle = colors.primary;
     this.ctx.lineWidth = Math.max(3, size / 8);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.2, size * 0.6);
@@ -454,21 +471,21 @@ export class CreatureSpriteGenerator {
     this.ctx.stroke();
 
     // Legs
-    this.ctx.fillStyle = darkColor;
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.35, size * 0.75, size * 0.12, size * 0.2);
     this.ctx.fillRect(size * 0.55, size * 0.75, size * 0.12, size * 0.2);
 
-    // Eye
-    this.ctx.fillStyle = '#FFFF00';
+    // Eye - using DM palette yellow
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.72, size * 0.12, size * 0.06, size * 0.05);
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(size * 0.74, size * 0.13, size * 0.03, size * 0.03);
 
     // Fire breath particles
     if (isRed) {
-      this.ctx.fillStyle = '#FF6600';
+      this.ctx.fillStyle = DM_PALETTE.ORANGE;
       this.ctx.fillRect(size * 0.92, size * 0.15, size * 0.04, size * 0.03);
-      this.ctx.fillStyle = '#FFAA00';
+      this.ctx.fillStyle = DM_PALETTE.YELLOW;
       this.ctx.fillRect(size * 0.95, size * 0.18, size * 0.03, size * 0.02);
     }
 
@@ -476,32 +493,34 @@ export class CreatureSpriteGenerator {
   }
 
   private drawGolem(size: number): void {
-    // Stone Golem: massive stone creature
+    const colors = CREATURE_COLORS['Stone Golem'];
+
+    // Stone Golem: massive stone creature - using DM palette gray
     // Body
-    this.ctx.fillStyle = '#777777';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.25, size * 0.3, size * 0.5, size * 0.45);
 
     // Head
-    this.ctx.fillStyle = '#888888';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.ctx.fillRect(size * 0.35, size * 0.1, size * 0.3, size * 0.25);
 
     // Arms
-    this.ctx.fillStyle = '#666666';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.08, size * 0.35, size * 0.17, size * 0.35);
     this.ctx.fillRect(size * 0.75, size * 0.35, size * 0.17, size * 0.35);
 
     // Fists
-    this.ctx.fillStyle = '#777777';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.05, size * 0.65, size * 0.2, size * 0.15);
     this.ctx.fillRect(size * 0.75, size * 0.65, size * 0.2, size * 0.15);
 
     // Legs
-    this.ctx.fillStyle = '#666666';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.28, size * 0.75, size * 0.18, size * 0.22);
     this.ctx.fillRect(size * 0.54, size * 0.75, size * 0.18, size * 0.22);
 
     // Stone cracks
-    this.ctx.strokeStyle = '#444444';
+    this.ctx.strokeStyle = darkenColor(colors.secondary, 0.3);
     this.ctx.lineWidth = 1;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.4, size * 0.35);
@@ -509,8 +528,8 @@ export class CreatureSpriteGenerator {
     this.ctx.lineTo(size * 0.45, size * 0.6);
     this.ctx.stroke();
 
-    // Glowing eyes
-    this.ctx.fillStyle = '#00FFFF';
+    // Glowing eyes - using DM palette cyan
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.4, size * 0.18, size * 0.06, size * 0.05);
     this.ctx.fillRect(size * 0.54, size * 0.18, size * 0.06, size * 0.05);
 
@@ -518,47 +537,49 @@ export class CreatureSpriteGenerator {
   }
 
   private drawAnimatedArmor(size: number): void {
-    // Animated Armor: floating suit of armor
+    const colors = CREATURE_COLORS['Animated Armor'];
+
+    // Animated Armor: floating suit of armor - using DM palette silver
     // Helmet
-    this.ctx.fillStyle = '#888888';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.15, size * 0.18, size * 0.15);
 
     // Visor slit
-    this.ctx.fillStyle = '#220000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(size * 0.35, size * 0.13, size * 0.3, size * 0.04);
 
-    // Red eyes in visor
-    this.ctx.fillStyle = '#FF0000';
+    // Red eyes in visor - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.4, size * 0.135, size * 0.05, size * 0.03);
     this.ctx.fillRect(size * 0.55, size * 0.135, size * 0.05, size * 0.03);
 
     // Chest plate
-    this.ctx.fillStyle = '#777777';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.3, size * 0.28, size * 0.4, size * 0.35);
 
     // Shoulder pads
-    this.ctx.fillStyle = '#888888';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size * 0.22, size * 0.32, size * 0.12, size * 0.1);
     this.drawEllipse(size * 0.78, size * 0.32, size * 0.12, size * 0.1);
 
     // Arms
-    this.ctx.fillStyle = '#666666';
+    this.ctx.fillStyle = darkenColor(colors.secondary, 0.2);
     this.ctx.fillRect(size * 0.12, size * 0.38, size * 0.12, size * 0.3);
     this.ctx.fillRect(size * 0.76, size * 0.38, size * 0.12, size * 0.3);
 
     // Gauntlets
-    this.ctx.fillStyle = '#777777';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.1, size * 0.65, size * 0.15, size * 0.1);
     this.ctx.fillRect(size * 0.75, size * 0.65, size * 0.15, size * 0.1);
 
-    // Sword
-    this.ctx.fillStyle = '#AAAAAA';
+    // Sword - using DM palette silver
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.ctx.fillRect(size * 0.88, size * 0.4, size * 0.04, size * 0.45);
-    this.ctx.fillStyle = '#AA8844';
+    this.ctx.fillStyle = DM_PALETTE.ORANGE;
     this.ctx.fillRect(size * 0.85, size * 0.82, size * 0.1, size * 0.05);
 
     // Leg armor
-    this.ctx.fillStyle = '#666666';
+    this.ctx.fillStyle = darkenColor(colors.secondary, 0.2);
     this.ctx.fillRect(size * 0.32, size * 0.63, size * 0.15, size * 0.32);
     this.ctx.fillRect(size * 0.53, size * 0.63, size * 0.15, size * 0.32);
 
@@ -566,21 +587,23 @@ export class CreatureSpriteGenerator {
   }
 
   private drawWaterElemental(size: number): void {
-    // Water Elemental: flowing water creature
+    const colors = CREATURE_COLORS['Water Elemental'];
+
+    // Water Elemental: flowing water creature - using DM palette cyan/blue
     // Base body
-    this.ctx.fillStyle = 'rgba(68, 136, 204, 0.8)';
+    this.ctx.fillStyle = colors.primary + 'CC'; // with alpha
     this.drawEllipse(size / 2, size * 0.55, size * 0.35, size * 0.4);
 
     // Upper body (wavy)
-    this.ctx.fillStyle = 'rgba(88, 156, 224, 0.7)';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.2) + 'B3'; // with alpha
     this.drawEllipse(size / 2, size * 0.35, size * 0.25, size * 0.25);
 
     // Head
-    this.ctx.fillStyle = 'rgba(100, 170, 240, 0.8)';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.3) + 'CC'; // with alpha
     this.drawEllipse(size / 2, size * 0.18, size * 0.15, size * 0.15);
 
     // Wave arms
-    this.ctx.fillStyle = 'rgba(68, 136, 204, 0.6)';
+    this.ctx.fillStyle = colors.primary + '99'; // with alpha
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.2, size * 0.4);
     this.ctx.quadraticCurveTo(size * 0.05, size * 0.3, size * 0.1, size * 0.5);
@@ -593,30 +616,32 @@ export class CreatureSpriteGenerator {
     this.ctx.quadraticCurveTo(size * 0.85, size * 0.6, size * 0.75, size * 0.5);
     this.ctx.fill();
 
-    // Glowing eyes
-    this.ctx.fillStyle = '#FFFFFF';
+    // Glowing eyes - using DM palette white
+    this.ctx.fillStyle = colors.eyes;
     this.drawEllipse(size * 0.43, size * 0.16, size * 0.05, size * 0.04);
     this.drawEllipse(size * 0.57, size * 0.16, size * 0.05, size * 0.04);
 
     // Bubbles
-    this.ctx.fillStyle = 'rgba(200, 230, 255, 0.6)';
+    this.ctx.fillStyle = DM_PALETTE.WHITE + '99'; // with alpha
     this.drawEllipse(size * 0.3, size * 0.65, size * 0.03, size * 0.03);
     this.drawEllipse(size * 0.65, size * 0.5, size * 0.025, size * 0.025);
     this.drawEllipse(size * 0.4, size * 0.75, size * 0.02, size * 0.02);
   }
 
   private drawVexirk(size: number): void {
-    // Vexirk: dark demonic creature
+    const colors = CREATURE_COLORS.Vexirk;
+
+    // Vexirk: dark demonic creature - using DM palette dark gray/blue
     // Body
-    this.ctx.fillStyle = '#663366';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.3, size * 0.35);
 
     // Head with horns
-    this.ctx.fillStyle = '#553355';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.2);
     this.drawEllipse(size / 2, size * 0.25, size * 0.2, size * 0.18);
 
     // Horns
-    this.ctx.fillStyle = '#442244';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.4);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.35, size * 0.2);
     this.ctx.lineTo(size * 0.2, size * 0.02);
@@ -628,18 +653,18 @@ export class CreatureSpriteGenerator {
     this.ctx.lineTo(size * 0.6, size * 0.15);
     this.ctx.fill();
 
-    // Glowing purple eyes
-    this.ctx.fillStyle = '#FF00FF';
+    // Glowing cyan eyes - using DM palette cyan
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.4, size * 0.22, size * 0.06, size * 0.05);
     this.ctx.fillRect(size * 0.54, size * 0.22, size * 0.06, size * 0.05);
 
     // Clawed arms
-    this.ctx.fillStyle = '#553355';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.2);
     this.ctx.fillRect(size * 0.1, size * 0.4, size * 0.15, size * 0.25);
     this.ctx.fillRect(size * 0.75, size * 0.4, size * 0.15, size * 0.25);
 
     // Claws
-    this.ctx.fillStyle = '#221122';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     for (let i = 0; i < 3; i++) {
       this.ctx.beginPath();
       this.ctx.moveTo(size * 0.1 + i * size * 0.04, size * 0.65);
@@ -649,7 +674,7 @@ export class CreatureSpriteGenerator {
     }
 
     // Tail
-    this.ctx.strokeStyle = '#553355';
+    this.ctx.strokeStyle = darkenColor(colors.primary, 0.2);
     this.ctx.lineWidth = Math.max(2, size / 10);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.5, size * 0.85);
@@ -660,17 +685,19 @@ export class CreatureSpriteGenerator {
   }
 
   private drawLordChaos(size: number): void {
-    // Lord Chaos: ultimate evil boss
+    const colors = CREATURE_COLORS['Lord Chaos'];
+
+    // Lord Chaos: ultimate evil boss - using DM palette black/red
     // Dark aura
-    this.ctx.fillStyle = 'rgba(68, 0, 68, 0.5)';
+    this.ctx.fillStyle = darkenColor(colors.secondary, 0.7) + '80'; // with alpha
     this.drawEllipse(size / 2, size / 2, size * 0.48, size * 0.48);
 
     // Main body
-    this.ctx.fillStyle = '#330033';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.5, size * 0.35, size * 0.4);
 
     // Robed upper body
-    this.ctx.fillStyle = '#220022';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.25, size * 0.35);
     this.ctx.lineTo(size / 2, size * 0.15);
@@ -681,27 +708,27 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Hood
-    this.ctx.fillStyle = '#110011';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.2, size * 0.2, size * 0.18);
 
-    // Glowing eyes in darkness
-    this.ctx.fillStyle = '#FF0000';
+    // Glowing red eyes - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.42, size * 0.18, size * 0.05, size * 0.04);
     this.ctx.fillRect(size * 0.53, size * 0.18, size * 0.05, size * 0.04);
 
-    // Staff
-    this.ctx.fillStyle = '#444444';
+    // Staff - using DM palette dark gray
+    this.ctx.fillStyle = DM_PALETTE.DARK_GRAY;
     this.ctx.fillRect(size * 0.8, size * 0.15, size * 0.04, size * 0.7);
 
-    // Staff orb
-    this.ctx.fillStyle = '#FF00FF';
+    // Staff orb - using DM palette cyan for magic
+    this.ctx.fillStyle = DM_PALETTE.CYAN;
     this.drawEllipse(size * 0.82, size * 0.1, size * 0.06, size * 0.06);
 
     // Magical particles
-    this.ctx.fillStyle = '#AA00AA';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.fillRect(size * 0.15, size * 0.3, size * 0.03, size * 0.03);
     this.ctx.fillRect(size * 0.85, size * 0.5, size * 0.025, size * 0.025);
-    this.ctx.fillStyle = '#FF00FF';
+    this.ctx.fillStyle = DM_PALETTE.CYAN;
     this.ctx.fillRect(size * 0.25, size * 0.7, size * 0.02, size * 0.02);
     this.ctx.fillRect(size * 0.75, size * 0.25, size * 0.02, size * 0.02);
 
@@ -709,33 +736,35 @@ export class CreatureSpriteGenerator {
   }
 
   private drawWizardEye(size: number): void {
-    // Wizard Eye: floating magical eye
+    const colors = CREATURE_COLORS['Wizard Eye'];
+
+    // Wizard Eye: floating magical eye - using DM palette blue/cyan
     // Outer glow
-    this.ctx.fillStyle = 'rgba(100, 100, 200, 0.3)';
+    this.ctx.fillStyle = colors.secondary + '4D'; // with alpha
     this.drawEllipse(size / 2, size / 2, size * 0.45, size * 0.45);
 
     // Main eye body
-    this.ctx.fillStyle = '#8888cc';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size / 2, size * 0.35, size * 0.35);
 
     // Eye white
-    this.ctx.fillStyle = '#ffffff';
+    this.ctx.fillStyle = colors.eyes;
     this.drawEllipse(size / 2, size / 2, size * 0.25, size * 0.2);
 
     // Iris
-    this.ctx.fillStyle = '#4444aa';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size / 2, size * 0.15, size * 0.15);
 
     // Pupil
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.drawEllipse(size / 2, size / 2, size * 0.08, size * 0.08);
 
     // Highlight
-    this.ctx.fillStyle = '#ffffff';
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.55, size * 0.4, size * 0.05, size * 0.05);
 
     // Trailing wisps
-    this.ctx.strokeStyle = 'rgba(100, 100, 200, 0.5)';
+    this.ctx.strokeStyle = colors.secondary + '80'; // with alpha
     this.ctx.lineWidth = 2;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.3, size * 0.7);
@@ -748,9 +777,11 @@ export class CreatureSpriteGenerator {
   }
 
   private drawGhost(size: number): void {
-    // Ghost: translucent spectral figure
+    const colors = CREATURE_COLORS.Ghost;
+
+    // Ghost: translucent spectral figure - using DM palette light gray/white
     // Main body (semi-transparent)
-    this.ctx.fillStyle = 'rgba(180, 180, 220, 0.6)';
+    this.ctx.fillStyle = colors.primary + '99'; // with alpha
     this.drawEllipse(size / 2, size * 0.4, size * 0.3, size * 0.35);
 
     // Lower wispy part
@@ -766,24 +797,26 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Dark eye sockets
-    this.ctx.fillStyle = '#000033';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.drawEllipse(size * 0.4, size * 0.35, size * 0.08, size * 0.1);
     this.drawEllipse(size * 0.6, size * 0.35, size * 0.08, size * 0.1);
 
-    // Glowing eyes
-    this.ctx.fillStyle = '#aaaaff';
+    // Glowing eyes - using DM palette cyan
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.38, size * 0.33, size * 0.04, size * 0.04);
     this.ctx.fillRect(size * 0.58, size * 0.33, size * 0.04, size * 0.04);
 
     // Mouth (wailing)
-    this.ctx.fillStyle = '#000033';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.drawEllipse(size / 2, size * 0.55, size * 0.1, size * 0.08);
   }
 
   private drawBlackFlame(size: number): void {
-    // Black Flame: dark fire creature
-    // Outer flames (dark purple)
-    this.ctx.fillStyle = '#330033';
+    const colors = CREATURE_COLORS['Black Flame'];
+
+    // Black Flame: dark fire creature - using DM palette black/red
+    // Outer flames (dark)
+    this.ctx.fillStyle = colors.primary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.5, size * 0.05);
     this.ctx.quadraticCurveTo(size * 0.7, size * 0.2, size * 0.75, size * 0.5);
@@ -794,7 +827,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Inner flames (darker)
-    this.ctx.fillStyle = '#220022';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.5, size * 0.15);
     this.ctx.quadraticCurveTo(size * 0.6, size * 0.3, size * 0.62, size * 0.5);
@@ -804,12 +837,12 @@ export class CreatureSpriteGenerator {
     this.ctx.quadraticCurveTo(size * 0.4, size * 0.3, size * 0.5, size * 0.15);
     this.ctx.fill();
 
-    // Core (red/orange)
-    this.ctx.fillStyle = '#aa2200';
+    // Core (red) - using DM palette red
+    this.ctx.fillStyle = colors.secondary;
     this.drawEllipse(size / 2, size * 0.5, size * 0.1, size * 0.15);
 
-    // Eyes
-    this.ctx.fillStyle = '#ff4400';
+    // Eyes - using DM palette orange
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.4, size * 0.4, size * 0.06, size * 0.04);
     this.ctx.fillRect(size * 0.54, size * 0.4, size * 0.06, size * 0.04);
 
@@ -817,17 +850,19 @@ export class CreatureSpriteGenerator {
   }
 
   private drawDemon(size: number): void {
-    // Demon: large winged creature
+    const colors = CREATURE_COLORS.Demon;
+
+    // Demon: large winged creature - using DM palette red
     // Body
-    this.ctx.fillStyle = '#882222';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.55, size * 0.3, size * 0.35);
 
     // Head
-    this.ctx.fillStyle = '#aa3333';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.2);
     this.drawEllipse(size / 2, size * 0.25, size * 0.18, size * 0.18);
 
     // Horns
-    this.ctx.fillStyle = '#441111';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.5);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.35, size * 0.2);
     this.ctx.lineTo(size * 0.2, size * 0.02);
@@ -840,7 +875,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Wings
-    this.ctx.fillStyle = '#661111';
+    this.ctx.fillStyle = colors.secondary;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.25, size * 0.4);
     this.ctx.lineTo(size * 0.02, size * 0.2);
@@ -858,13 +893,13 @@ export class CreatureSpriteGenerator {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // Eyes
-    this.ctx.fillStyle = '#ffff00';
+    // Eyes - using DM palette yellow
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.42, size * 0.22, size * 0.05, size * 0.04);
     this.ctx.fillRect(size * 0.53, size * 0.22, size * 0.05, size * 0.04);
 
     // Legs
-    this.ctx.fillStyle = '#772222';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.3);
     this.ctx.fillRect(size * 0.35, size * 0.8, size * 0.1, size * 0.18);
     this.ctx.fillRect(size * 0.55, size * 0.8, size * 0.1, size * 0.18);
 
@@ -872,29 +907,31 @@ export class CreatureSpriteGenerator {
   }
 
   private drawMaterializer(size: number): void {
-    // Materializer: shifting ethereal creature
+    const colors = CREATURE_COLORS.Materializer;
+
+    // Materializer: shifting ethereal creature - using DM palette cyan/blue
     // Outer shimmer
-    this.ctx.fillStyle = 'rgba(150, 100, 200, 0.4)';
+    this.ctx.fillStyle = colors.primary + '66'; // with alpha
     this.drawEllipse(size / 2, size / 2, size * 0.45, size * 0.45);
 
     // Core body (shifting)
-    this.ctx.fillStyle = 'rgba(100, 50, 150, 0.7)';
+    this.ctx.fillStyle = colors.secondary + 'B3'; // with alpha
     this.drawEllipse(size / 2, size * 0.45, size * 0.3, size * 0.35);
     this.drawEllipse(size * 0.4, size * 0.55, size * 0.2, size * 0.25);
     this.drawEllipse(size * 0.6, size * 0.55, size * 0.2, size * 0.25);
 
     // Glowing center
-    this.ctx.fillStyle = '#ff66ff';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size / 2, size * 0.45, size * 0.1, size * 0.1);
 
-    // Eyes (multiple, shifting)
-    this.ctx.fillStyle = '#ffffff';
+    // Eyes (multiple, shifting) - using DM palette white
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.35, size * 0.35, size * 0.04, size * 0.04);
     this.ctx.fillRect(size * 0.55, size * 0.4, size * 0.04, size * 0.04);
     this.ctx.fillRect(size * 0.45, size * 0.5, size * 0.03, size * 0.03);
 
     // Tendrils
-    this.ctx.strokeStyle = 'rgba(150, 100, 200, 0.6)';
+    this.ctx.strokeStyle = colors.primary + '99'; // with alpha
     this.ctx.lineWidth = 2;
     for (let i = 0; i < 4; i++) {
       const angle = (i / 4) * Math.PI * 2;
@@ -911,21 +948,23 @@ export class CreatureSpriteGenerator {
   }
 
   private drawHellhound(size: number): void {
-    // Hellhound: fiery dog creature
+    const colors = CREATURE_COLORS.Hellhound;
+
+    // Hellhound: fiery dog creature - using DM palette dark orange/red
     // Body
-    this.ctx.fillStyle = '#883322';
+    this.ctx.fillStyle = colors.primary;
     this.drawEllipse(size * 0.45, size * 0.55, size * 0.3, size * 0.25);
 
     // Head
-    this.ctx.fillStyle = '#993322';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.drawEllipse(size * 0.75, size * 0.4, size * 0.18, size * 0.15);
 
     // Snout
-    this.ctx.fillStyle = '#772211';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.2);
     this.drawEllipse(size * 0.88, size * 0.42, size * 0.1, size * 0.08);
 
     // Ears
-    this.ctx.fillStyle = '#993322';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.65, size * 0.35);
     this.ctx.lineTo(size * 0.6, size * 0.2);
@@ -937,8 +976,8 @@ export class CreatureSpriteGenerator {
     this.ctx.lineTo(size * 0.85, size * 0.28);
     this.ctx.fill();
 
-    // Fire mane
-    this.ctx.fillStyle = '#ff6600';
+    // Fire mane - using DM palette orange
+    this.ctx.fillStyle = DM_PALETTE.ORANGE;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.5, size * 0.35);
     this.ctx.lineTo(size * 0.45, size * 0.2);
@@ -949,19 +988,19 @@ export class CreatureSpriteGenerator {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // Eyes (glowing)
-    this.ctx.fillStyle = '#ffff00';
+    // Eyes (glowing) - using DM palette yellow
+    this.ctx.fillStyle = colors.eyes;
     this.ctx.fillRect(size * 0.72, size * 0.38, size * 0.05, size * 0.04);
 
     // Legs
-    this.ctx.fillStyle = '#772211';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.2);
     this.ctx.fillRect(size * 0.25, size * 0.7, size * 0.08, size * 0.2);
     this.ctx.fillRect(size * 0.4, size * 0.7, size * 0.08, size * 0.2);
     this.ctx.fillRect(size * 0.55, size * 0.7, size * 0.08, size * 0.18);
     this.ctx.fillRect(size * 0.68, size * 0.65, size * 0.08, size * 0.15);
 
-    // Tail (fiery)
-    this.ctx.strokeStyle = '#ff4400';
+    // Tail (fiery) - using DM palette red
+    this.ctx.strokeStyle = colors.secondary;
     this.ctx.lineWidth = 3;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.18, size * 0.5);
@@ -972,17 +1011,19 @@ export class CreatureSpriteGenerator {
   }
 
   private drawTrolin(size: number): void {
-    // Trolin: humanoid ant-like creature
+    const colors = CREATURE_COLORS.Trolin;
+
+    // Trolin: humanoid ant-like creature - using DM palette green
     // Body
-    this.ctx.fillStyle = '#556633';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.35, size * 0.35, size * 0.3, size * 0.35);
 
     // Head (ant-like)
-    this.ctx.fillStyle = '#667744';
+    this.ctx.fillStyle = lightenColor(colors.primary, 0.1);
     this.drawEllipse(size / 2, size * 0.22, size * 0.18, size * 0.18);
 
     // Mandibles
-    this.ctx.fillStyle = '#445522';
+    this.ctx.fillStyle = darkenColor(colors.primary, 0.3);
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.4, size * 0.32);
     this.ctx.lineTo(size * 0.35, size * 0.4);
@@ -995,7 +1036,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Antennae
-    this.ctx.strokeStyle = '#556633';
+    this.ctx.strokeStyle = colors.primary;
     this.ctx.lineWidth = 2;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.42, size * 0.1);
@@ -1006,20 +1047,20 @@ export class CreatureSpriteGenerator {
     this.ctx.quadraticCurveTo(size * 0.65, size * 0.02, size * 0.7, size * 0.05);
     this.ctx.stroke();
 
-    // Eyes
-    this.ctx.fillStyle = '#ff0000';
+    // Eyes - using DM palette red
+    this.ctx.fillStyle = colors.eyes;
     this.drawEllipse(size * 0.42, size * 0.2, size * 0.05, size * 0.05);
     this.drawEllipse(size * 0.58, size * 0.2, size * 0.05, size * 0.05);
 
     // Arms with weapons
-    this.ctx.fillStyle = '#556633';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.2, size * 0.4, size * 0.15, size * 0.08);
     this.ctx.fillRect(size * 0.65, size * 0.4, size * 0.15, size * 0.08);
 
-    // Weapon (axe)
-    this.ctx.fillStyle = '#888888';
+    // Weapon (axe) - using DM palette silver
+    this.ctx.fillStyle = DM_PALETTE.SILVER;
     this.ctx.fillRect(size * 0.12, size * 0.35, size * 0.03, size * 0.25);
-    this.ctx.fillStyle = '#666666';
+    this.ctx.fillStyle = DM_PALETTE.GRAY;
     this.ctx.beginPath();
     this.ctx.moveTo(size * 0.08, size * 0.35);
     this.ctx.lineTo(size * 0.02, size * 0.4);
@@ -1028,7 +1069,7 @@ export class CreatureSpriteGenerator {
     this.ctx.fill();
 
     // Legs
-    this.ctx.fillStyle = '#556633';
+    this.ctx.fillStyle = colors.primary;
     this.ctx.fillRect(size * 0.38, size * 0.7, size * 0.1, size * 0.25);
     this.ctx.fillRect(size * 0.52, size * 0.7, size * 0.1, size * 0.25);
 
@@ -1036,19 +1077,25 @@ export class CreatureSpriteGenerator {
   }
 
   private drawGenericCreature(size: number, name: string): void {
-    // Generic creature fallback
+    // Generic creature fallback - use DM palette colors based on name hash
     const hash = this.hashString(name);
-    const r = (hash & 0xFF);
-    const g = ((hash >> 8) & 0xFF);
-    const b = ((hash >> 16) & 0xFF);
-    const color = `rgb(${r}, ${g}, ${b})`;
+    // Select from DM palette based on hash
+    const paletteIndex = hash % 14 + 1; // Skip black (0), use colors 1-15
+    const paletteColors = [
+      DM_PALETTE.GRAY, DM_PALETTE.LIGHT_GRAY, DM_PALETTE.BROWN,
+      DM_PALETTE.CYAN, DM_PALETTE.DARK_ORANGE, DM_PALETTE.GREEN,
+      DM_PALETTE.BRIGHT_GREEN, DM_PALETTE.RED, DM_PALETTE.ORANGE,
+      DM_PALETTE.TAN, DM_PALETTE.YELLOW, DM_PALETTE.DARK_GRAY,
+      DM_PALETTE.SILVER, DM_PALETTE.BLUE
+    ];
+    const color = paletteColors[paletteIndex % paletteColors.length]!;
 
     // Body
     this.ctx.fillStyle = color;
     this.drawEllipse(size / 2, size * 0.55, size * 0.35, size * 0.35);
 
-    // Eyes
-    this.ctx.fillStyle = '#FF0000';
+    // Eyes - using DM palette red
+    this.ctx.fillStyle = DM_PALETTE.RED;
     this.ctx.fillRect(size * 0.35, size * 0.4, size * 0.08, size * 0.06);
     this.ctx.fillRect(size * 0.57, size * 0.4, size * 0.08, size * 0.06);
 
