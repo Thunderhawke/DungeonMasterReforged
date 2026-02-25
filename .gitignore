@@ -5,3 +5,15 @@ dist/
 .DS_Store
 .env
 .env.local
+
+# Build artifacts
+*.tsbuildinfo
+
+# Editor/tool settings
+.claude/settings.local.json
+
+# External reference data
+ADGE/
+
+# Windows artifacts
+nul
