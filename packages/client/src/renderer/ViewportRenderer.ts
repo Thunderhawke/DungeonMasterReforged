@@ -1,5 +1,5 @@
 import {
-  VIEWPORT_WIDTH, VIEWPORT_HEIGHT, VIEWPORT_X, VIEWPORT_Y, COLORS
+  VIEWPORT_WIDTH, VIEWPORT_HEIGHT, VIEWPORT_X, VIEWPORT_Y
 } from '@dm/shared';
 import {
   DungeonLevel, PartyState, Direction, DungeonTile, CreatureInstance,
@@ -7,6 +7,7 @@ import {
 } from '@dm/shared';
 import { TextureGenerator } from './TextureGenerator';
 import { CreatureSpriteGenerator } from './CreatureSpriteGenerator';
+import { DM_PALETTE, DUNGEON_COLORS, darkenColor } from './DMPalette';
 
 // Wall segment position in the viewport
 interface WallSegment {
@@ -120,7 +121,7 @@ export class ViewportRenderer {
         if (segment) {
           wallsToDraw.push({
             segment,
-            color: tile.doorState === 'open' ? COLORS.DOOR_OPEN : COLORS.DOOR_CLOSED,
+            color: tile.doorState === 'open' ? DM_PALETTE.BLACK : DUNGEON_COLORS.DOOR_WOOD,
             isDoor: true,
             isOpen: tile.doorState === 'open'
           });
@@ -234,14 +235,14 @@ export class ViewportRenderer {
         // Draw pit
         if (tile.type === 'pit' && tile.pitOpen) {
           const pitSize = 30 * scale;
-          this.ctx.fillStyle = COLORS.PIT;
+          this.ctx.fillStyle = DM_PALETTE.BLACK;
           this.ctx.fillRect(baseX - pitSize / 2, baseY - pitSize / 2, pitSize, pitSize);
         }
 
         // Draw pressure plate
         if (tile.pressurePlate) {
           const plateSize = 20 * scale;
-          this.ctx.fillStyle = COLORS.PRESSURE_PLATE;
+          this.ctx.fillStyle = DM_PALETTE.DARK_GRAY;
           this.ctx.fillRect(baseX - plateSize / 2, baseY - 5, plateSize, 4 * scale);
         }
 
@@ -286,34 +287,26 @@ export class ViewportRenderer {
   }
 
   private getWallColor(distance: number): string {
+    // Use DM palette gray with distance-based darkening
     switch (distance) {
-      case 1: return COLORS.WALL_NEAR;
-      case 2: return COLORS.WALL_MID;
-      case 3: return COLORS.WALL_FAR;
-      default: return COLORS.WALL_FAR;
+      case 1: return DM_PALETTE.LIGHT_GRAY;
+      case 2: return DM_PALETTE.GRAY;
+      case 3: return DM_PALETTE.DARK_GRAY;
+      default: return DM_PALETTE.DARK_GRAY;
     }
   }
 
   private getItemColor(itemId: number): string {
-    // Placeholder colors based on item ID
+    // Item colors using authentic DM palette
     const colors = [
-      COLORS.ITEM_WEAPON,
-      COLORS.ITEM_ARMOR,
-      COLORS.ITEM_POTION,
-      COLORS.ITEM_FOOD,
-      COLORS.ITEM_KEY,
-      COLORS.ITEM_MISC
+      DM_PALETTE.SILVER,       // Weapons (metal)
+      DM_PALETTE.TAN,          // Armor (leather/metal)
+      DM_PALETTE.CYAN,         // Potions (magic)
+      DM_PALETTE.GREEN,        // Food
+      DM_PALETTE.YELLOW,       // Keys (gold)
+      DM_PALETTE.GRAY          // Misc items
     ];
     return colors[itemId % colors.length]!;
-  }
-
-  private darkenColor(hex: string, factor: number): string {
-    // Simple darken function
-    const num = parseInt(hex.slice(1), 16);
-    const r = Math.floor((num >> 16) * (1 - factor));
-    const g = Math.floor(((num >> 8) & 0x00FF) * (1 - factor));
-    const b = Math.floor((num & 0x0000FF) * (1 - factor));
-    return `#${(r << 16 | g << 8 | b).toString(16).padStart(6, '0')}`;
   }
 
   private drawCreatures(level: DungeonLevel, party: PartyState): void {
@@ -391,18 +384,18 @@ export class ViewportRenderer {
       const barX = centerX - barWidth / 2;
       const barY = centerY - size / 2 - 6;
 
-      // Background
-      this.ctx.fillStyle = '#440000';
+      // Background - dark red from darkened palette
+      this.ctx.fillStyle = darkenColor(DM_PALETTE.RED, 0.7);
       this.ctx.fillRect(barX, barY, barWidth, barHeight);
 
-      // Health
-      this.ctx.fillStyle = '#CC0000';
+      // Health - DM palette red
+      this.ctx.fillStyle = DM_PALETTE.RED;
       this.ctx.fillRect(barX, barY, barWidth * healthPercent, barHeight);
     }
 
     // Name label (if close)
     if (distance === 1) {
-      this.ctx.fillStyle = '#FFFFFF';
+      this.ctx.fillStyle = DM_PALETTE.WHITE;
       this.ctx.font = '6px monospace';
       this.ctx.textAlign = 'center';
       this.ctx.fillText(def.name, centerX, centerY + size / 2 + 10);

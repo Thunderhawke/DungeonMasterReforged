@@ -83,46 +83,67 @@ export const SKILL_LEVEL_TITLES = [
   'Archmaster'
 ];
 
-// Colors for placeholder rendering
+// Authentic Dungeon Master 16-color palette
+// These are the exact RGB values used in the original 1987 Atari ST game
+export const DM_PALETTE = {
+  BLACK: '#000000',
+  GRAY: '#6D6D6D',
+  LIGHT_GRAY: '#919191',
+  BROWN: '#6D2400',
+  CYAN: '#00DADA',
+  DARK_ORANGE: '#914800',
+  GREEN: '#009100',
+  BRIGHT_GREEN: '#00DA00',
+  RED: '#FF0000',
+  ORANGE: '#FFB600',
+  TAN: '#DA916D',
+  YELLOW: '#FFFF00',
+  DARK_GRAY: '#484848',
+  SILVER: '#B6B6B6',
+  BLUE: '#0000FF',
+  WHITE: '#FFFFFF',
+} as const;
+
+// Colors for rendering - using authentic DM palette
 export const COLORS = {
-  // Wall colors by distance (darker = farther)
-  WALL_NEAR: '#808080',
-  WALL_MID: '#606060',
-  WALL_FAR: '#404040',
+  // Wall colors by distance (darker = farther) - DM palette grays
+  WALL_NEAR: DM_PALETTE.LIGHT_GRAY,
+  WALL_MID: DM_PALETTE.GRAY,
+  WALL_FAR: DM_PALETTE.DARK_GRAY,
 
-  // Floor/ceiling
-  FLOOR: '#553322',
-  CEILING: '#222222',
+  // Floor/ceiling - DM palette colors
+  FLOOR: DM_PALETTE.DARK_GRAY,
+  CEILING: DM_PALETTE.BLACK,
 
-  // Doors
-  DOOR_CLOSED: '#664422',
-  DOOR_OPEN: '#332211',
+  // Doors - DM palette brown
+  DOOR_CLOSED: DM_PALETTE.BROWN,
+  DOOR_OPEN: DM_PALETTE.BLACK,
 
-  // UI
-  UI_BACKGROUND: '#000000',
-  UI_BORDER: '#444444',
-  UI_TEXT: '#CCCCCC',
+  // UI - DM palette colors
+  UI_BACKGROUND: DM_PALETTE.BLACK,
+  UI_BORDER: DM_PALETTE.DARK_GRAY,
+  UI_TEXT: DM_PALETTE.TAN,
 
-  // Bars
-  HEALTH_BAR: '#CC0000',
-  STAMINA_BAR: '#00CC00',
-  MANA_BAR: '#0066CC',
+  // Bars - DM palette colors
+  HEALTH_BAR: DM_PALETTE.RED,
+  STAMINA_BAR: DM_PALETTE.GREEN,
+  MANA_BAR: DM_PALETTE.BLUE,
 
-  // Items (placeholder colors)
-  ITEM_WEAPON: '#AAAAAA',
-  ITEM_ARMOR: '#886644',
-  ITEM_POTION: '#66AACC',
-  ITEM_FOOD: '#88AA44',
-  ITEM_KEY: '#CCAA00',
-  ITEM_MISC: '#888888',
+  // Items - DM palette colors
+  ITEM_WEAPON: DM_PALETTE.SILVER,
+  ITEM_ARMOR: DM_PALETTE.TAN,
+  ITEM_POTION: DM_PALETTE.CYAN,
+  ITEM_FOOD: DM_PALETTE.GREEN,
+  ITEM_KEY: DM_PALETTE.YELLOW,
+  ITEM_MISC: DM_PALETTE.GRAY,
 
-  // Pressure plate
-  PRESSURE_PLATE: '#665544',
+  // Pressure plate - DM palette
+  PRESSURE_PLATE: DM_PALETTE.DARK_GRAY,
 
-  // Pit
-  PIT: '#111111',
+  // Pit - DM palette
+  PIT: DM_PALETTE.BLACK,
 
-  // Button
-  BUTTON: '#666666',
-  BUTTON_PRESSED: '#444444'
+  // Button - DM palette
+  BUTTON: DM_PALETTE.GRAY,
+  BUTTON_PRESSED: DM_PALETTE.DARK_GRAY
 };

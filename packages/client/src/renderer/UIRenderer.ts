@@ -1,9 +1,10 @@
 import {
-  SCREEN_WIDTH, SCREEN_HEIGHT, VIEWPORT_Y, VIEWPORT_HEIGHT, COLORS,
+  SCREEN_WIDTH, SCREEN_HEIGHT, VIEWPORT_Y, VIEWPORT_HEIGHT,
   TOP_BAR_HEIGHT, CHAMPION_PORTRAIT_WIDTH, CHAMPION_PORTRAIT_HEIGHT
 } from '@dm/shared';
 import { PartyState, DirectionNames, Direction } from '@dm/shared';
 import { UITextureGenerator } from './UITextureGenerator';
+import { DM_PALETTE, UI_COLORS, darkenColor } from './DMPalette';
 
 // Movement arrow button positions
 export interface ButtonRect {
@@ -82,33 +83,33 @@ export class UIRenderer {
       // Bar backgrounds
       const barBg = this.uiTexGen.generateBarBackground(barWidth, barHeight);
 
-      // HP bar
+      // HP bar - DM palette red
       this.ctx.putImageData(barBg, barX, y + 4);
       const hpPercent = champion.stats.health / champion.stats.maxHealth;
-      this.drawGradientBar(barX, y + 4, barWidth * hpPercent, barHeight, '#880000', '#cc2222');
+      this.drawGradientBar(barX, y + 4, barWidth * hpPercent, barHeight, darkenColor(DM_PALETTE.RED, 0.4), DM_PALETTE.RED);
 
-      // Stamina bar
+      // Stamina bar - DM palette green
       this.ctx.putImageData(barBg, barX, y + 10);
       const staPercent = champion.stats.stamina / champion.stats.maxStamina;
-      this.drawGradientBar(barX, y + 10, barWidth * staPercent, barHeight, '#006600', '#22aa22');
+      this.drawGradientBar(barX, y + 10, barWidth * staPercent, barHeight, darkenColor(DM_PALETTE.GREEN, 0.3), DM_PALETTE.BRIGHT_GREEN);
 
-      // Mana bar
+      // Mana bar - DM palette blue
       this.ctx.putImageData(barBg, barX, y + 16);
       const manaPercent = champion.stats.mana / champion.stats.maxMana;
-      this.drawGradientBar(barX, y + 16, barWidth * manaPercent, barHeight, '#000088', '#4444cc');
+      this.drawGradientBar(barX, y + 16, barWidth * manaPercent, barHeight, darkenColor(DM_PALETTE.BLUE, 0.4), DM_PALETTE.CYAN);
 
       // Champion name (abbreviated) with shadow
-      this.ctx.fillStyle = '#000000';
+      this.ctx.fillStyle = DM_PALETTE.BLACK;
       this.ctx.font = '8px monospace';
       this.ctx.fillText(champion.name.substring(0, 8), x + 3, y + 29);
-      this.ctx.fillStyle = '#ccaa88';
+      this.ctx.fillStyle = DM_PALETTE.TAN;
       this.ctx.fillText(champion.name.substring(0, 8), x + 2, y + 28);
     } else {
       // Empty slot indicator with stylized text
-      this.ctx.fillStyle = '#332211';
+      this.ctx.fillStyle = darkenColor(DM_PALETTE.BROWN, 0.3);
       this.ctx.font = '8px monospace';
       this.ctx.fillText('EMPTY', x + 14, y + 17);
-      this.ctx.fillStyle = '#554433';
+      this.ctx.fillStyle = DM_PALETTE.BROWN;
       this.ctx.fillText('EMPTY', x + 13, y + 16);
     }
   }
@@ -117,32 +118,27 @@ export class UIRenderer {
     // Generate a simple procedural face based on name hash
     const hash = this.hashString(name);
 
-    // Skin tone based on hash
-    const skinR = 180 + (hash % 50);
-    const skinG = 140 + ((hash >> 4) % 40);
-    const skinB = 100 + ((hash >> 8) % 30);
-
-    // Face background
-    this.ctx.fillStyle = `rgb(${skinR}, ${skinG}, ${skinB})`;
+    // Face background - use DM palette tan for skin
+    this.ctx.fillStyle = DM_PALETTE.TAN;
     this.ctx.fillRect(x + 2, y + 2, width - 4, height - 4);
 
-    // Hair (top)
-    const hairColors = ['#332211', '#443322', '#221100', '#554422', '#665533', '#222222'];
+    // Hair (top) - use DM palette colors
+    const hairColors = [DM_PALETTE.BROWN, DM_PALETTE.DARK_GRAY, DM_PALETTE.BLACK, DM_PALETTE.DARK_ORANGE, DM_PALETTE.GRAY];
     this.ctx.fillStyle = hairColors[hash % hairColors.length]!;
     this.ctx.fillRect(x + 2, y + 2, width - 4, 5);
 
-    // Eyes
-    this.ctx.fillStyle = '#FFFFFF';
+    // Eyes - DM palette white
+    this.ctx.fillStyle = DM_PALETTE.WHITE;
     this.ctx.fillRect(x + 5, y + 9, 4, 3);
     this.ctx.fillRect(x + 13, y + 9, 4, 3);
 
-    // Pupils
-    this.ctx.fillStyle = '#000000';
+    // Pupils - DM palette black
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillRect(x + 6, y + 10, 2, 2);
     this.ctx.fillRect(x + 14, y + 10, 2, 2);
 
-    // Mouth
-    this.ctx.fillStyle = '#663333';
+    // Mouth - darkened red
+    this.ctx.fillStyle = darkenColor(DM_PALETTE.RED, 0.5);
     this.ctx.fillRect(x + 8, y + 15, 6, 2);
   }
 
@@ -194,8 +190,8 @@ export class UIRenderer {
     const needleY = centerY + Math.sin(angle) * needleLength;
 
     // Draw stylized compass needle
-    // Red end (pointing direction)
-    this.ctx.fillStyle = '#cc2222';
+    // Red end (pointing direction) - DM palette red
+    this.ctx.fillStyle = DM_PALETTE.RED;
     this.ctx.beginPath();
     this.ctx.moveTo(centerX, centerY);
     this.ctx.lineTo(needleX - 2 * Math.sin(angle), needleY + 2 * Math.cos(angle));
@@ -204,10 +200,10 @@ export class UIRenderer {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // White end (opposite)
+    // White end (opposite) - DM palette silver
     const backX = centerX - Math.cos(angle) * (needleLength * 0.5);
     const backY = centerY - Math.sin(angle) * (needleLength * 0.5);
-    this.ctx.fillStyle = '#aaaaaa';
+    this.ctx.fillStyle = DM_PALETTE.SILVER;
     this.ctx.beginPath();
     this.ctx.moveTo(centerX, centerY);
     this.ctx.lineTo(backX - 1.5 * Math.sin(angle), backY + 1.5 * Math.cos(angle));
@@ -216,18 +212,18 @@ export class UIRenderer {
     this.ctx.closePath();
     this.ctx.fill();
 
-    // Center pin
-    this.ctx.fillStyle = '#aa8844';
+    // Center pin - DM palette orange
+    this.ctx.fillStyle = DM_PALETTE.ORANGE;
     this.ctx.beginPath();
     this.ctx.arc(centerX, centerY, 2, 0, Math.PI * 2);
     this.ctx.fill();
 
-    // Direction letter
-    this.ctx.fillStyle = '#000000';
+    // Direction letter - DM palette colors
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.font = '7px monospace';
     this.ctx.textAlign = 'center';
     this.ctx.fillText(DirectionNames[facing].charAt(0), centerX + 1, centerY + needleLength + 5);
-    this.ctx.fillStyle = '#ccaa66';
+    this.ctx.fillStyle = DM_PALETTE.ORANGE;
     this.ctx.fillText(DirectionNames[facing].charAt(0), centerX, centerY + needleLength + 4);
     this.ctx.textAlign = 'left';
   }
@@ -254,12 +250,12 @@ export class UIRenderer {
     const rightSlot = this.uiTexGen.generateItemSlot(40, 25);
     this.ctx.putImageData(rightSlot, x + 50, y + 3);
 
-    // Labels with shadow effect
+    // Labels with shadow effect - DM palette colors
     this.ctx.font = '8px monospace';
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillText('L', x + 23, y + 18);
     this.ctx.fillText('R', x + 68, y + 18);
-    this.ctx.fillStyle = '#aa9977';
+    this.ctx.fillStyle = DM_PALETTE.TAN;
     this.ctx.fillText('L', x + 22, y + 17);
     this.ctx.fillText('R', x + 67, y + 17);
   }
@@ -297,12 +293,12 @@ export class UIRenderer {
     const buttonTex = this.uiTexGen.generateMetalButton(width, height, false);
     this.ctx.putImageData(buttonTex, x, y);
 
-    // Draw label with shadow
+    // Draw label with shadow - DM palette colors
     this.ctx.font = '6px monospace';
     this.ctx.textAlign = 'center';
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillText(label, x + width / 2 + 1, y + height / 2 + 3);
-    this.ctx.fillStyle = '#cccccc';
+    this.ctx.fillStyle = DM_PALETTE.SILVER;
     this.ctx.fillText(label, x + width / 2, y + height / 2 + 2);
     this.ctx.textAlign = 'left';
   }
@@ -313,21 +309,21 @@ export class UIRenderer {
     const panelSlot = this.uiTexGen.generateItemSlot(panelWidth, 30);
     this.ctx.putImageData(panelSlot, x + 5, y + 1);
 
-    // Action label with shadow
+    // Action label with shadow - DM palette colors
     this.ctx.font = '8px monospace';
-    this.ctx.fillStyle = '#000000';
+    this.ctx.fillStyle = DM_PALETTE.BLACK;
     this.ctx.fillText('ACTIONS', x + 36, y + 19);
-    this.ctx.fillStyle = '#aa9977';
+    this.ctx.fillStyle = DM_PALETTE.TAN;
     this.ctx.fillText('ACTIONS', x + 35, y + 18);
 
-    // Draw small rune placeholders
+    // Draw small rune placeholders - DM palette colors
     const runeSize = 8;
     const runeY = y + 5;
     for (let i = 0; i < 6; i++) {
       const runeX = x + 75 + i * (runeSize + 2);
-      this.ctx.fillStyle = '#2a2622';
+      this.ctx.fillStyle = DM_PALETTE.DARK_GRAY;
       this.ctx.fillRect(runeX, runeY, runeSize, runeSize);
-      this.ctx.strokeStyle = '#443322';
+      this.ctx.strokeStyle = DM_PALETTE.BROWN;
       this.ctx.lineWidth = 1;
       this.ctx.strokeRect(runeX, runeY, runeSize, runeSize);
     }
