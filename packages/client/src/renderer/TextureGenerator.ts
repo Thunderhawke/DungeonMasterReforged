@@ -1,6 +1,6 @@
 // Procedural texture generator for dungeon graphics
-// Creates authentic Dungeon Master style textures with cracked stone walls
-// Uses authentic Dungeon Master 16-color palette
+// Creates authentic Dungeon Master style textures with large stone blocks
+// Based on the original 1987 Atari ST game visuals
 
 import { DM_PALETTE, DUNGEON_COLORS, hexToRgb, darkenColor } from './DMPalette';
 
@@ -20,6 +20,10 @@ class SeededRandom {
   nextRange(min: number, max: number): number {
     return min + this.next() * (max - min);
   }
+
+  nextInt(min: number, max: number): number {
+    return Math.floor(this.nextRange(min, max));
+  }
 }
 
 export class TextureGenerator {
@@ -34,7 +38,7 @@ export class TextureGenerator {
     this.ctx = ctx;
   }
 
-  // Generate cracked stone wall texture like original DM
+  // Generate large stone block wall texture like original DM
   generateWallTexture(width: number, height: number, distance: number): ImageData {
     const key = `wall_${width}_${height}_${distance}`;
     if (this.textureCache.has(key)) {
@@ -47,169 +51,179 @@ export class TextureGenerator {
     const rng = new SeededRandom(width * 1000 + height * 100 + distance);
 
     // Distance-based darkening
-    const distanceFactor = distance * 0.12;
+    const distanceFactor = distance * 0.1;
 
-    // Base stone color - tan/brown like original DM
-    const baseR = Math.floor(180 * (1 - distanceFactor));
-    const baseG = Math.floor(140 * (1 - distanceFactor));
-    const baseB = Math.floor(100 * (1 - distanceFactor));
-
-    // Fill with base stone color
-    this.ctx.fillStyle = `rgb(${baseR}, ${baseG}, ${baseB})`;
+    // Fill with dark mortar/gap color first
+    const mortarR = Math.floor(35 * (1 - distanceFactor));
+    const mortarG = Math.floor(20 * (1 - distanceFactor));
+    const mortarB = Math.floor(10 * (1 - distanceFactor));
+    this.ctx.fillStyle = `rgb(${mortarR}, ${mortarG}, ${mortarB})`;
     this.ctx.fillRect(0, 0, width, height);
 
-    // Draw irregular stone blocks with cracks
-    this.drawCrackedStones(width, height, distance, rng);
+    // Draw large irregular stone blocks
+    this.drawLargeStoneBlocks(width, height, distance, rng);
 
-    // Add speckled noise texture
     const imageData = this.ctx.getImageData(0, 0, width, height);
-    this.addStoneNoise(imageData, rng, distanceFactor);
-
-    // Add 3D edge shading
-    this.addWallEdgeShading(imageData, width, height);
-
     this.textureCache.set(key, imageData);
     return imageData;
   }
 
-  private drawCrackedStones(width: number, height: number, distance: number, rng: SeededRandom): void {
-    const distanceFactor = distance * 0.12;
+  private drawLargeStoneBlocks(width: number, height: number, distance: number, rng: SeededRandom): void {
+    const distanceFactor = distance * 0.1;
 
-    // Crack/gap color - dark brown
-    const crackR = Math.floor(40 * (1 - distanceFactor));
-    const crackG = Math.floor(25 * (1 - distanceFactor));
-    const crackB = Math.floor(15 * (1 - distanceFactor));
-    this.ctx.strokeStyle = `rgb(${crackR}, ${crackG}, ${crackB})`;
-    this.ctx.fillStyle = `rgb(${crackR}, ${crackG}, ${crackB})`;
+    // Base stone color - warm tan/brown like original DM
+    const baseR = Math.floor(195 * (1 - distanceFactor));
+    const baseG = Math.floor(155 * (1 - distanceFactor));
+    const baseB = Math.floor(115 * (1 - distanceFactor));
 
-    // Scale crack details by distance
-    const lineWidth = Math.max(1, Math.floor(3 / distance));
-    this.ctx.lineWidth = lineWidth;
+    // Gap width between stones (thick dark lines like original)
+    const gapWidth = Math.max(2, Math.floor(4 / distance));
 
-    // Draw major horizontal cracks (irregular stone rows)
-    const numRows = Math.floor(4 / distance) + 2;
-    const avgRowHeight = height / numRows;
+    // Create large irregular stone blocks
+    // Original DM has about 2-4 large stones visible per wall segment
+    const numBlocksX = 2 + Math.floor(width / 100);
+    const numBlocksY = 2 + Math.floor(height / 60);
 
-    let y = 0;
-    for (let row = 0; row < numRows; row++) {
-      const rowHeight = avgRowHeight * (0.7 + rng.next() * 0.6);
-      y += rowHeight;
+    const avgBlockWidth = width / numBlocksX;
+    const avgBlockHeight = height / numBlocksY;
 
-      if (y < height - 5) {
-        this.ctx.beginPath();
-        this.ctx.moveTo(0, y);
+    // Generate stone block grid with irregular sizes
+    const blocks: Array<{x: number, y: number, w: number, h: number, colorVar: number}> = [];
 
-        // Jagged horizontal line
-        for (let x = 0; x < width; x += 8) {
-          const yOffset = (rng.next() - 0.5) * 6;
-          this.ctx.lineTo(x, y + yOffset);
+    let y = gapWidth;
+    for (let row = 0; row < numBlocksY && y < height - gapWidth; row++) {
+      let x = gapWidth;
+      // Offset alternating rows for brick-like pattern
+      if (row % 2 === 1) {
+        x -= avgBlockWidth * 0.3;
+      }
+
+      const rowHeight = avgBlockHeight * rng.nextRange(0.7, 1.3);
+
+      for (let col = 0; col < numBlocksX + 1 && x < width; col++) {
+        const blockWidth = avgBlockWidth * rng.nextRange(0.6, 1.4);
+        const colorVariation = rng.nextRange(-15, 15);
+
+        // Ensure block stays within bounds
+        const actualWidth = Math.min(blockWidth, width - x - gapWidth);
+        const actualHeight = Math.min(rowHeight, height - y - gapWidth);
+
+        if (actualWidth > 5 && actualHeight > 5) {
+          blocks.push({
+            x: x,
+            y: y,
+            w: actualWidth,
+            h: actualHeight,
+            colorVar: colorVariation
+          });
         }
-        this.ctx.lineTo(width, y + (rng.next() - 0.5) * 4);
-        this.ctx.stroke();
+
+        x += blockWidth + gapWidth;
       }
+
+      y += rowHeight + gapWidth;
     }
 
-    // Draw vertical cracks (irregular stone columns)
-    const numCols = Math.floor(3 / distance) + 2;
-    const avgColWidth = width / numCols;
-
-    let x = 0;
-    for (let col = 0; col < numCols; col++) {
-      const colWidth = avgColWidth * (0.6 + rng.next() * 0.8);
-      x += colWidth;
-
-      if (x < width - 5) {
-        this.ctx.beginPath();
-
-        // Start from a random point
-        const startY = rng.next() * height * 0.3;
-        const endY = height - rng.next() * height * 0.3;
-
-        this.ctx.moveTo(x, startY);
-
-        // Jagged vertical line
-        for (let yi = startY; yi < endY; yi += 10) {
-          const xOffset = (rng.next() - 0.5) * 8;
-          this.ctx.lineTo(x + xOffset, yi);
-        }
-        this.ctx.lineTo(x + (rng.next() - 0.5) * 4, endY);
-        this.ctx.stroke();
-      }
-    }
-
-    // Draw additional diagonal cracks for detail
-    const numDiagonals = Math.floor(2 / distance) + 1;
-    for (let i = 0; i < numDiagonals; i++) {
-      const startX = rng.next() * width;
-      const startY = rng.next() * height;
-      const length = 20 + rng.next() * 40;
-      const angle = rng.next() * Math.PI;
-
-      this.ctx.beginPath();
-      this.ctx.moveTo(startX, startY);
-
-      let cx = startX;
-      let cy = startY;
-      for (let j = 0; j < length; j += 5) {
-        cx += Math.cos(angle + (rng.next() - 0.5) * 0.5) * 5;
-        cy += Math.sin(angle + (rng.next() - 0.5) * 0.5) * 5;
-        this.ctx.lineTo(cx, cy);
-      }
-      this.ctx.stroke();
-    }
-
-    // Add some darker stone patches for variation
-    const numPatches = Math.floor(3 / distance) + 1;
-    for (let i = 0; i < numPatches; i++) {
-      const px = rng.next() * width;
-      const py = rng.next() * height;
-      const pSize = 10 + rng.next() * 20;
-
-      // Slightly darker stone color
-      const patchR = Math.floor(160 * (1 - distanceFactor));
-      const patchG = Math.floor(120 * (1 - distanceFactor));
-      const patchB = Math.floor(85 * (1 - distanceFactor));
-
-      this.ctx.fillStyle = `rgba(${patchR}, ${patchG}, ${patchB}, 0.4)`;
-      this.ctx.beginPath();
-      this.ctx.ellipse(px, py, pSize, pSize * 0.7, rng.next() * Math.PI, 0, Math.PI * 2);
-      this.ctx.fill();
+    // Draw each stone block with irregular edges
+    for (const block of blocks) {
+      this.drawIrregularStone(block.x, block.y, block.w, block.h,
+        baseR + block.colorVar, baseG + block.colorVar * 0.8, baseB + block.colorVar * 0.6,
+        rng, distanceFactor);
     }
   }
 
-  private addStoneNoise(imageData: ImageData, rng: SeededRandom, distanceFactor: number): void {
-    const noiseAmount = 12 * (1 - distanceFactor * 0.5);
+  private drawIrregularStone(x: number, y: number, w: number, h: number,
+    r: number, g: number, b: number, rng: SeededRandom, distanceFactor: number): void {
 
+    // Clamp colors
+    r = Math.max(0, Math.min(255, r));
+    g = Math.max(0, Math.min(255, g));
+    b = Math.max(0, Math.min(255, b));
+
+    // Draw base stone shape with slightly irregular edges
+    this.ctx.fillStyle = `rgb(${Math.floor(r)}, ${Math.floor(g)}, ${Math.floor(b)})`;
+
+    // Create irregular polygon for stone
+    this.ctx.beginPath();
+
+    // Top edge with slight irregularity
+    const topY1 = y + rng.nextRange(-2, 2);
+    const topY2 = y + rng.nextRange(-2, 2);
+    this.ctx.moveTo(x + 3, topY1);
+    this.ctx.lineTo(x + w - 3, topY2);
+
+    // Right edge
+    const rightX1 = x + w + rng.nextRange(-2, 1);
+    const rightX2 = x + w + rng.nextRange(-2, 1);
+    this.ctx.lineTo(rightX1, y + h * 0.3);
+    this.ctx.lineTo(rightX2, y + h - 3);
+
+    // Bottom edge
+    const bottomY1 = y + h + rng.nextRange(-2, 1);
+    const bottomY2 = y + h + rng.nextRange(-2, 1);
+    this.ctx.lineTo(x + w - 3, bottomY1);
+    this.ctx.lineTo(x + 3, bottomY2);
+
+    // Left edge
+    const leftX1 = x + rng.nextRange(-1, 2);
+    const leftX2 = x + rng.nextRange(-1, 2);
+    this.ctx.lineTo(leftX1, y + h * 0.7);
+    this.ctx.lineTo(leftX2, y + 3);
+
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Add internal shading for 3D depth
+    // Lighter top-left area
+    const highlightR = Math.min(255, r + 25);
+    const highlightG = Math.min(255, g + 20);
+    const highlightB = Math.min(255, b + 15);
+
+    this.ctx.fillStyle = `rgba(${Math.floor(highlightR)}, ${Math.floor(highlightG)}, ${Math.floor(highlightB)}, 0.4)`;
+    this.ctx.beginPath();
+    this.ctx.moveTo(x + 3, y + 3);
+    this.ctx.lineTo(x + w * 0.6, y + 3);
+    this.ctx.lineTo(x + w * 0.4, y + h * 0.5);
+    this.ctx.lineTo(x + 3, y + h * 0.6);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Darker bottom-right area
+    const shadowR = Math.max(0, r - 30);
+    const shadowG = Math.max(0, g - 25);
+    const shadowB = Math.max(0, b - 20);
+
+    this.ctx.fillStyle = `rgba(${Math.floor(shadowR)}, ${Math.floor(shadowG)}, ${Math.floor(shadowB)}, 0.35)`;
+    this.ctx.beginPath();
+    this.ctx.moveTo(x + w - 3, y + h - 3);
+    this.ctx.lineTo(x + w * 0.4, y + h - 3);
+    this.ctx.lineTo(x + w * 0.5, y + h * 0.5);
+    this.ctx.lineTo(x + w - 3, y + h * 0.4);
+    this.ctx.closePath();
+    this.ctx.fill();
+
+    // Add speckled texture noise
+    const imageData = this.ctx.getImageData(x, y, w, h);
     for (let i = 0; i < imageData.data.length; i += 4) {
-      const noise = (rng.next() - 0.5) * noiseAmount;
-      imageData.data[i] = Math.max(0, Math.min(255, imageData.data[i]! + noise));
-      imageData.data[i + 1] = Math.max(0, Math.min(255, imageData.data[i + 1]! + noise * 0.9));
-      imageData.data[i + 2] = Math.max(0, Math.min(255, imageData.data[i + 2]! + noise * 0.8));
-    }
-  }
-
-  private addWallEdgeShading(imageData: ImageData, width: number, height: number): void {
-    // Add subtle 3D shading to wall edges
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const i = (y * width + x) * 4;
-
-        // Top edge - slight highlight
-        if (y < 4) {
-          const factor = 1 + (4 - y) * 0.04;
-          imageData.data[i] = Math.min(255, imageData.data[i]! * factor);
-          imageData.data[i + 1] = Math.min(255, imageData.data[i + 1]! * factor);
-          imageData.data[i + 2] = Math.min(255, imageData.data[i + 2]! * factor);
-        }
-
-        // Bottom edge - shadow
-        if (y > height - 5) {
-          const factor = 1 - (y - (height - 5)) * 0.06;
-          imageData.data[i] = Math.max(0, imageData.data[i]! * factor);
-          imageData.data[i + 1] = Math.max(0, imageData.data[i + 1]! * factor);
-          imageData.data[i + 2] = Math.max(0, imageData.data[i + 2]! * factor);
-        }
+      if (imageData.data[i + 3]! > 0) { // Only modify non-transparent pixels
+        const noise = (rng.next() - 0.5) * 12;
+        imageData.data[i] = Math.max(0, Math.min(255, imageData.data[i]! + noise));
+        imageData.data[i + 1] = Math.max(0, Math.min(255, imageData.data[i + 1]! + noise * 0.9));
+        imageData.data[i + 2] = Math.max(0, Math.min(255, imageData.data[i + 2]! + noise * 0.8));
       }
+    }
+    this.ctx.putImageData(imageData, x, y);
+
+    // Draw crack lines within the stone (subtle)
+    if (w > 30 && h > 20 && rng.next() > 0.5) {
+      this.ctx.strokeStyle = `rgba(${Math.floor(r * 0.6)}, ${Math.floor(g * 0.55)}, ${Math.floor(b * 0.5)}, 0.5)`;
+      this.ctx.lineWidth = 1;
+      this.ctx.beginPath();
+      const crackStartX = x + rng.nextRange(w * 0.2, w * 0.4);
+      const crackStartY = y + rng.nextRange(h * 0.3, h * 0.5);
+      this.ctx.moveTo(crackStartX, crackStartY);
+      this.ctx.lineTo(crackStartX + rng.nextRange(10, w * 0.4), crackStartY + rng.nextRange(-5, 10));
+      this.ctx.stroke();
     }
   }
 
@@ -226,47 +240,30 @@ export class TextureGenerator {
     const rng = new SeededRandom(width * 100 + height);
 
     // Dark brown floor like original DM
-    this.ctx.fillStyle = '#3D2817';
+    this.ctx.fillStyle = '#2A1A0A';
     this.ctx.fillRect(0, 0, width, height);
 
-    // Draw stone tile pattern with cracks
-    const tileSize = 24;
+    // Draw stone tile pattern
+    const tileSize = 32;
+    const gapWidth = 2;
 
     for (let ty = 0; ty < height; ty += tileSize) {
       for (let tx = 0; tx < width; tx += tileSize) {
         // Slight color variation per tile
-        const variation = rng.nextRange(-10, 10);
-        const r = Math.max(0, Math.min(255, 61 + variation));
-        const g = Math.max(0, Math.min(255, 40 + variation * 0.8));
-        const b = Math.max(0, Math.min(255, 23 + variation * 0.5));
+        const variation = rng.nextRange(-8, 8);
+        const r = Math.max(0, Math.min(255, 50 + variation));
+        const g = Math.max(0, Math.min(255, 35 + variation * 0.8));
+        const b = Math.max(0, Math.min(255, 20 + variation * 0.5));
 
         this.ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
-        this.ctx.fillRect(tx + 1, ty + 1, tileSize - 2, tileSize - 2);
+        this.ctx.fillRect(tx + gapWidth, ty + gapWidth, tileSize - gapWidth * 2, tileSize - gapWidth * 2);
       }
-    }
-
-    // Add crack lines between tiles
-    this.ctx.strokeStyle = '#1A0F08';
-    this.ctx.lineWidth = 1;
-
-    for (let y = 0; y <= height; y += tileSize) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(0, y);
-      this.ctx.lineTo(width, y);
-      this.ctx.stroke();
-    }
-
-    for (let x = 0; x <= width; x += tileSize) {
-      this.ctx.beginPath();
-      this.ctx.moveTo(x, 0);
-      this.ctx.lineTo(x, height);
-      this.ctx.stroke();
     }
 
     // Add texture variation
     const imageData = this.ctx.getImageData(0, 0, width, height);
     for (let i = 0; i < imageData.data.length; i += 4) {
-      const noise = (rng.next() - 0.5) * 15;
+      const noise = (rng.next() - 0.5) * 10;
       imageData.data[i] = Math.max(0, Math.min(255, imageData.data[i]! + noise));
       imageData.data[i + 1] = Math.max(0, Math.min(255, imageData.data[i + 1]! + noise));
       imageData.data[i + 2] = Math.max(0, Math.min(255, imageData.data[i + 2]! + noise));
@@ -289,13 +286,13 @@ export class TextureGenerator {
     const rng = new SeededRandom(width * 50 + height);
 
     // Very dark ceiling
-    this.ctx.fillStyle = '#0A0705';
+    this.ctx.fillStyle = '#080604';
     this.ctx.fillRect(0, 0, width, height);
 
-    // Add subtle stone texture
+    // Add subtle texture
     const imageData = this.ctx.getImageData(0, 0, width, height);
     for (let i = 0; i < imageData.data.length; i += 4) {
-      const noise = rng.next() * 8;
+      const noise = rng.next() * 6;
       imageData.data[i] = Math.min(255, imageData.data[i]! + noise);
       imageData.data[i + 1] = Math.min(255, imageData.data[i + 1]! + noise * 0.8);
       imageData.data[i + 2] = Math.min(255, imageData.data[i + 2]! + noise * 0.6);
@@ -316,7 +313,7 @@ export class TextureGenerator {
     this.canvas.height = height;
 
     const rng = new SeededRandom(width * 200 + height * 10 + distance);
-    const distanceFactor = distance * 0.15;
+    const distanceFactor = distance * 0.12;
 
     if (isOpen) {
       // Dark opening
@@ -324,66 +321,70 @@ export class TextureGenerator {
       this.ctx.fillRect(0, 0, width, height);
 
       // Stone door frame
-      const frameWidth = Math.max(4, Math.floor(10 / distance));
-      const frameColor = `rgb(${Math.floor(140 * (1 - distanceFactor))}, ${Math.floor(100 * (1 - distanceFactor))}, ${Math.floor(70 * (1 - distanceFactor))})`;
-      this.ctx.fillStyle = frameColor;
+      const frameWidth = Math.max(6, Math.floor(12 / distance));
+      const frameR = Math.floor(160 * (1 - distanceFactor));
+      const frameG = Math.floor(125 * (1 - distanceFactor));
+      const frameB = Math.floor(90 * (1 - distanceFactor));
+      this.ctx.fillStyle = `rgb(${frameR}, ${frameG}, ${frameB})`;
       this.ctx.fillRect(0, 0, frameWidth, height);
       this.ctx.fillRect(width - frameWidth, 0, frameWidth, height);
       this.ctx.fillRect(0, 0, width, frameWidth);
     } else {
       // Wooden door with iron reinforcement
-      const woodR = Math.floor(120 * (1 - distanceFactor));
-      const woodG = Math.floor(70 * (1 - distanceFactor));
-      const woodB = Math.floor(35 * (1 - distanceFactor));
+      const woodR = Math.floor(130 * (1 - distanceFactor));
+      const woodG = Math.floor(80 * (1 - distanceFactor));
+      const woodB = Math.floor(45 * (1 - distanceFactor));
 
       this.ctx.fillStyle = `rgb(${woodR}, ${woodG}, ${woodB})`;
       this.ctx.fillRect(0, 0, width, height);
 
       // Wood grain (vertical lines)
-      const grainSpacing = Math.max(4, Math.floor(8 / distance));
-      this.ctx.strokeStyle = `rgba(${woodR - 30}, ${woodG - 20}, ${woodB - 10}, 0.6)`;
+      const grainSpacing = Math.max(5, Math.floor(10 / distance));
+      this.ctx.strokeStyle = `rgba(${woodR - 25}, ${woodG - 18}, ${woodB - 12}, 0.7)`;
       this.ctx.lineWidth = 1;
       for (let x = grainSpacing; x < width; x += grainSpacing) {
         this.ctx.beginPath();
         this.ctx.moveTo(x + rng.nextRange(-2, 2), 0);
-        for (let y = 0; y < height; y += 10) {
-          this.ctx.lineTo(x + rng.nextRange(-1, 1), y);
+        for (let ly = 0; ly < height; ly += 12) {
+          this.ctx.lineTo(x + rng.nextRange(-1, 1), ly);
         }
         this.ctx.lineTo(x + rng.nextRange(-2, 2), height);
         this.ctx.stroke();
       }
 
       // Iron bands
-      const bandHeight = Math.max(6, Math.floor(12 / distance));
-      const ironColor = `rgb(${Math.floor(80 * (1 - distanceFactor))}, ${Math.floor(80 * (1 - distanceFactor))}, ${Math.floor(90 * (1 - distanceFactor))})`;
-      this.ctx.fillStyle = ironColor;
-      this.ctx.fillRect(0, height * 0.15, width, bandHeight);
+      const bandHeight = Math.max(8, Math.floor(14 / distance));
+      const ironR = Math.floor(70 * (1 - distanceFactor));
+      const ironG = Math.floor(70 * (1 - distanceFactor));
+      const ironB = Math.floor(80 * (1 - distanceFactor));
+      this.ctx.fillStyle = `rgb(${ironR}, ${ironG}, ${ironB})`;
+      this.ctx.fillRect(0, height * 0.12, width, bandHeight);
       this.ctx.fillRect(0, height * 0.5 - bandHeight / 2, width, bandHeight);
-      this.ctx.fillRect(0, height * 0.85 - bandHeight, width, bandHeight);
+      this.ctx.fillRect(0, height * 0.88 - bandHeight, width, bandHeight);
 
-      // Iron studs on bands
-      const studSize = Math.max(3, Math.floor(6 / distance));
-      const studColor = `rgb(${Math.floor(100 * (1 - distanceFactor))}, ${Math.floor(100 * (1 - distanceFactor))}, ${Math.floor(110 * (1 - distanceFactor))})`;
-      this.ctx.fillStyle = studColor;
+      // Iron studs
+      const studSize = Math.max(4, Math.floor(7 / distance));
+      const studR = Math.floor(90 * (1 - distanceFactor));
+      this.ctx.fillStyle = `rgb(${studR}, ${studR}, ${studR + 10})`;
 
       const studSpacing = width / 5;
       for (let sx = studSpacing; sx < width - studSize; sx += studSpacing) {
-        this.ctx.fillRect(sx, height * 0.15 + 2, studSize, studSize);
+        this.ctx.fillRect(sx, height * 0.12 + 2, studSize, studSize);
         this.ctx.fillRect(sx, height * 0.5 - studSize / 2, studSize, studSize);
-        this.ctx.fillRect(sx, height * 0.85 - bandHeight + 2, studSize, studSize);
+        this.ctx.fillRect(sx, height * 0.88 - bandHeight + 2, studSize, studSize);
       }
 
       // Door ring/handle
-      const handleX = width * 0.7;
+      const handleX = width * 0.72;
       const handleY = height * 0.5;
-      const handleSize = Math.max(4, Math.floor(10 / distance));
-      this.ctx.fillStyle = `rgb(${Math.floor(150 * (1 - distanceFactor))}, ${Math.floor(140 * (1 - distanceFactor))}, ${Math.floor(100 * (1 - distanceFactor))})`;
+      const handleSize = Math.max(5, Math.floor(12 / distance));
+      this.ctx.fillStyle = `rgb(${Math.floor(160 * (1 - distanceFactor))}, ${Math.floor(145 * (1 - distanceFactor))}, ${Math.floor(100 * (1 - distanceFactor))})`;
       this.ctx.beginPath();
       this.ctx.arc(handleX, handleY, handleSize, 0, Math.PI * 2);
       this.ctx.fill();
-      this.ctx.fillStyle = `rgb(${Math.floor(80 * (1 - distanceFactor))}, ${Math.floor(70 * (1 - distanceFactor))}, ${Math.floor(50 * (1 - distanceFactor))})`;
+      this.ctx.fillStyle = `rgb(${Math.floor(90 * (1 - distanceFactor))}, ${Math.floor(80 * (1 - distanceFactor))}, ${Math.floor(55 * (1 - distanceFactor))})`;
       this.ctx.beginPath();
-      this.ctx.arc(handleX, handleY, handleSize * 0.5, 0, Math.PI * 2);
+      this.ctx.arc(handleX, handleY, handleSize * 0.45, 0, Math.PI * 2);
       this.ctx.fill();
     }
 
@@ -403,47 +404,54 @@ export class TextureGenerator {
     this.canvas.height = height;
 
     const rng = new SeededRandom(width * 300 + height * 20 + distance + (side === 'left' ? 0 : 1000));
-    const distanceFactor = distance * 0.12;
+    const distanceFactor = distance * 0.1;
 
-    // Base tan/brown stone color
-    const baseR = Math.floor(170 * (1 - distanceFactor));
-    const baseG = Math.floor(130 * (1 - distanceFactor));
-    const baseB = Math.floor(95 * (1 - distanceFactor));
-
-    // Create gradient for depth (darker toward the far edge)
-    const gradient = this.ctx.createLinearGradient(
-      side === 'left' ? width : 0, 0,
-      side === 'left' ? 0 : width, 0
-    );
-    gradient.addColorStop(0, `rgb(${baseR}, ${baseG}, ${baseB})`);
-    gradient.addColorStop(1, `rgb(${Math.floor(baseR * 0.5)}, ${Math.floor(baseG * 0.5)}, ${Math.floor(baseB * 0.5)})`);
-
-    this.ctx.fillStyle = gradient;
+    // Fill with dark mortar first
+    const mortarR = Math.floor(30 * (1 - distanceFactor));
+    const mortarG = Math.floor(18 * (1 - distanceFactor));
+    const mortarB = Math.floor(10 * (1 - distanceFactor));
+    this.ctx.fillStyle = `rgb(${mortarR}, ${mortarG}, ${mortarB})`;
     this.ctx.fillRect(0, 0, width, height);
 
-    // Add horizontal crack lines
-    const crackColor = `rgb(${Math.floor(30 * (1 - distanceFactor))}, ${Math.floor(20 * (1 - distanceFactor))}, ${Math.floor(10 * (1 - distanceFactor))})`;
-    this.ctx.strokeStyle = crackColor;
-    this.ctx.lineWidth = Math.max(1, Math.floor(2 / distance));
+    // Base stone color
+    const baseR = Math.floor(180 * (1 - distanceFactor));
+    const baseG = Math.floor(145 * (1 - distanceFactor));
+    const baseB = Math.floor(105 * (1 - distanceFactor));
 
-    const numCracks = Math.floor(4 / distance) + 2;
-    const crackSpacing = height / numCracks;
+    // Draw horizontal stone layers with perspective gradient
+    const numLayers = 3;
+    const layerHeight = height / numLayers;
+    const gapWidth = 3;
 
-    for (let i = 1; i < numCracks; i++) {
-      const y = i * crackSpacing + rng.nextRange(-10, 10);
-      this.ctx.beginPath();
-      this.ctx.moveTo(0, y);
-      for (let x = 0; x < width; x += 8) {
-        this.ctx.lineTo(x, y + rng.nextRange(-3, 3));
-      }
-      this.ctx.lineTo(width, y + rng.nextRange(-3, 3));
-      this.ctx.stroke();
+    for (let layer = 0; layer < numLayers; layer++) {
+      const y = layer * layerHeight + gapWidth;
+      const h = layerHeight - gapWidth * 2;
+
+      // Perspective darkening (darker toward the far edge)
+      const perspectiveFactor = side === 'left' ?
+        0.3 + (layer / numLayers) * 0.2 :
+        0.3 + (layer / numLayers) * 0.2;
+
+      const r = Math.floor(baseR * (1 - perspectiveFactor * 0.3));
+      const g = Math.floor(baseG * (1 - perspectiveFactor * 0.3));
+      const b = Math.floor(baseB * (1 - perspectiveFactor * 0.3));
+
+      // Create gradient for depth
+      const gradient = this.ctx.createLinearGradient(
+        side === 'left' ? width : 0, 0,
+        side === 'left' ? 0 : width, 0
+      );
+      gradient.addColorStop(0, `rgb(${r}, ${g}, ${b})`);
+      gradient.addColorStop(1, `rgb(${Math.floor(r * 0.5)}, ${Math.floor(g * 0.5)}, ${Math.floor(b * 0.5)})`);
+
+      this.ctx.fillStyle = gradient;
+      this.ctx.fillRect(0, y, width, h);
     }
 
     // Add noise
     const imageData = this.ctx.getImageData(0, 0, width, height);
     for (let i = 0; i < imageData.data.length; i += 4) {
-      const noise = (rng.next() - 0.5) * 10;
+      const noise = (rng.next() - 0.5) * 8;
       imageData.data[i] = Math.max(0, Math.min(255, imageData.data[i]! + noise));
       imageData.data[i + 1] = Math.max(0, Math.min(255, imageData.data[i + 1]! + noise * 0.9));
       imageData.data[i + 2] = Math.max(0, Math.min(255, imageData.data[i + 2]! + noise * 0.8));
