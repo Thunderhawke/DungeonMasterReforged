@@ -118,3 +118,54 @@ export function getAvailableActions(
   const allActions = getWeaponActions(weaponClass);
   return allActions.filter(action => championSkillLevel >= action.difficulty);
 }
+
+// ActionDefinition interface for CombatManager compatibility
+export interface ActionDefinition {
+  id: number;
+  name: string;
+  type: 'swing' | 'thrust' | 'club' | 'throw' | 'shoot' | 'punch' | 'kick' | 'cast';
+  damage: number;
+  experienceGain: number;
+  staminaCost: number;
+  speed: number;           // Base cooldown in ticks
+  skillRequired: 'fighter' | 'ninja' | 'priest' | 'wizard';
+  difficulty: number;
+  damageType?: 'physical' | 'sharp' | 'fire' | 'magic' | 'poison';
+  isBackstab?: boolean;
+  accuracy?: number;
+}
+
+// Pre-built action definitions for indexed access
+const actionDefinitionList: ActionDefinition[] = [
+  // Basic throw action
+  { id: 0, name: 'Throw', type: 'throw', damage: 5, experienceGain: 6, staminaCost: 4, speed: 8, skillRequired: 'ninja', difficulty: 0 },
+  // Swing attacks
+  { id: 1, name: 'Swing', type: 'swing', damage: 10, experienceGain: 8, staminaCost: 5, speed: 8, skillRequired: 'fighter', difficulty: 0 },
+  { id: 2, name: 'Slash', type: 'swing', damage: 15, experienceGain: 12, staminaCost: 8, speed: 12, skillRequired: 'fighter', difficulty: 4, damageType: 'sharp' },
+  { id: 3, name: 'Berzerk', type: 'swing', damage: 25, experienceGain: 20, staminaCost: 15, speed: 18, skillRequired: 'fighter', difficulty: 8 },
+  // Thrust attacks
+  { id: 4, name: 'Thrust', type: 'thrust', damage: 12, experienceGain: 10, staminaCost: 5, speed: 8, skillRequired: 'fighter', difficulty: 0, damageType: 'sharp' },
+  { id: 5, name: 'Jab', type: 'thrust', damage: 8, experienceGain: 6, staminaCost: 3, speed: 5, skillRequired: 'fighter', difficulty: 0, damageType: 'sharp' },
+  { id: 6, name: 'Stab', type: 'thrust', damage: 16, experienceGain: 14, staminaCost: 8, speed: 12, skillRequired: 'fighter', difficulty: 4, damageType: 'sharp' },
+  { id: 7, name: 'Impale', type: 'thrust', damage: 22, experienceGain: 18, staminaCost: 12, speed: 16, skillRequired: 'fighter', difficulty: 8, damageType: 'sharp' },
+  // Club attacks
+  { id: 8, name: 'Club', type: 'club', damage: 14, experienceGain: 12, staminaCost: 7, speed: 12, skillRequired: 'fighter', difficulty: 2 },
+  { id: 9, name: 'Bash', type: 'club', damage: 18, experienceGain: 15, staminaCost: 10, speed: 14, skillRequired: 'fighter', difficulty: 5 },
+  { id: 10, name: 'Crush', type: 'club', damage: 24, experienceGain: 20, staminaCost: 14, speed: 18, skillRequired: 'fighter', difficulty: 8 },
+  // Ninja attacks
+  { id: 11, name: 'Punch', type: 'punch', damage: 5, experienceGain: 4, staminaCost: 2, speed: 5, skillRequired: 'ninja', difficulty: 0 },
+  { id: 12, name: 'Kick', type: 'kick', damage: 7, experienceGain: 5, staminaCost: 3, speed: 7, skillRequired: 'ninja', difficulty: 1 },
+  { id: 13, name: 'Backstab', type: 'thrust', damage: 20, experienceGain: 25, staminaCost: 8, speed: 10, skillRequired: 'ninja', difficulty: 6, damageType: 'sharp', isBackstab: true },
+  // Ranged attacks
+  { id: 14, name: 'Shoot', type: 'shoot', damage: 15, experienceGain: 10, staminaCost: 6, speed: 12, skillRequired: 'ninja', difficulty: 2, damageType: 'sharp' },
+];
+
+// Get action definition by ID
+export function getActionDefinition(id: number): ActionDefinition | undefined {
+  return actionDefinitionList.find(a => a.id === id);
+}
+
+// Get all actions of a specific type
+export function getActionsByType(type: ActionDefinition['type']): ActionDefinition[] {
+  return actionDefinitionList.filter(a => a.type === type);
+}

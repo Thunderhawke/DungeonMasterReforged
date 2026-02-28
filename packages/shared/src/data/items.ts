@@ -26,11 +26,15 @@ export interface ItemDefinition {
   // Weapon properties
   weaponClass?: WeaponClass;
   damage?: number;
+  damageType?: 'physical' | 'sharp' | 'fire' | 'magic' | 'poison';
   throwDistance?: number;
+  accuracy?: number;       // Hit chance modifier
 
   // Armor properties
+  armor?: number;          // Total armor value (alias for armorStrength)
   armorStrength?: number;
   sharpResistance?: number;
+  isShield?: boolean;      // True if item is a shield
 
   // Equipment slot
   equipSlot?: EquipSlot;

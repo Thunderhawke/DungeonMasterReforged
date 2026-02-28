@@ -194,3 +194,17 @@ export function lightenColor(hex: string, factor: number): string {
   const b = Math.min(255, Math.floor(rgb.b + (255 - rgb.b) * factor));
   return `rgb(${r}, ${g}, ${b})`;
 }
+
+// Helper to convert RGB values to hex string
+export function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (v: number) => Math.max(0, Math.min(255, Math.floor(v)));
+  const toHex = (v: number) => clamp(v).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+// Additional palette type for magenta (approximated using available colors)
+export const DM_PALETTE_EXTENDED = {
+  ...DM_PALETTE,
+  MAGENTA: '#DA6DDA',  // Approximation using available color range
+  GOLD: '#FFDA00',     // Gold color for items
+} as const;
